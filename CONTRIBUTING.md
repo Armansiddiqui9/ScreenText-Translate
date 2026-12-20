@@ -129,6 +129,9 @@ the service worker and the offscreen document.
 1. Update `version` in `manifest.json` and `package.json`, and move the *Unreleased*
    section of `CHANGELOG.md` under the new version and date.
 2. Run `npm run check` and `npm run build` (the build fails if the two versions differ).
-3. Commit, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The *Release*
-   workflow checks the tag matches `manifest.json`, builds the zip and publishes a GitHub
-   Release with it attached, using that version's `CHANGELOG.md` section as notes.
+3. Merge to `master`, then tag the merge commit and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+   The *Release* workflow checks the tag is on `master` and matches `manifest.json` and
+   `CHANGELOG.md`, runs the checks and tests, builds the zip, and publishes a GitHub Release
+   with the zip and a `SHA256SUMS` file attached, using that version's `CHANGELOG.md` section
+   as notes. When it succeeds, the *Deploy homepage* workflow runs by itself and points the
+   homepage's Download buttons at the new zip (it writes `release.json` into the deployed site).

@@ -71,28 +71,40 @@
   function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 24); }
   onScroll(); addEventListener('scroll', onScroll, { passive: true });
 
-  /* ---------- download buttons always point at the newest release zip; the plain
-          "latest release" link in the HTML is the fallback ---- */
+  /* ---------- download buttons always point at the newest release zip.
+          1. release.json is written by the "Deploy homepage" workflow, so it is correct the
+             moment a release is published and costs no GitHub API call;
+          2. if it is missing (local preview, no release yet) ask the GitHub API;
+          3. otherwise the plain "latest release" link in the HTML stays. ---- */
   var dl = $$('[data-download]'), KEY = 'st-latest';
   function applyRelease(r) {
     if (!r || !r.zip) return;
     dl.forEach(function (a) {
-      a.href = r.zip; a.title = 'Version ' + r.tag + ' (zip)';
+      a.href = r.zip; a.title = 'Version ' + r.tag + ' (zip)' + (r.sha256 ? ' - SHA-256 ' + r.sha256 : '');
       if (a.classList.contains('btn') && !a.querySelector('.ver')) { var s = document.createElement('span'); s.className = 'ver'; s.textContent = r.tag; a.appendChild(s); }
     });
+  }
+  function fromApi() {
+    return fetch('https://api.github.com/repos/Armansiddiqui9/ScreenText-Translate/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var asset = j && (j.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); })[0];
+        return asset ? { tag: j.tag_name, zip: asset.browser_download_url } : null;
+      });
+  }
+  function fromSite() {
+    return fetch('release.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.zip && /^https:\/\/github\.com\//.test(j.zip) ? j : null; })
+      .catch(function () { return null; });
   }
   try {
     var cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     if (cached) applyRelease(cached);
-    else fetch('https://api.github.com/repos/Armansiddiqui9/ScreenText-Translate/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j) return;
-        var asset = (j.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); })[0];
-        if (!asset) return;
-        var r = { tag: j.tag_name, zip: asset.browser_download_url };
-        sessionStorage.setItem(KEY, JSON.stringify(r)); applyRelease(r);
-      }).catch(function () {});
+    else fromSite()
+      .then(function (r) { return r || fromApi(); })
+      .then(function (r) { if (r) { sessionStorage.setItem(KEY, JSON.stringify(r)); applyRelease(r); } })
+      .catch(function () {});
   } catch (e) {}
 
   /* ---------- 1. opening shot: a pixelated Spanish page is scanned and repainted in English ---------- */
