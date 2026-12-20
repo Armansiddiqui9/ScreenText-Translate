@@ -27,7 +27,9 @@
   };
   g.STT = {
     LANGS: L,
-    DEFAULTS: { target: 'en', source: 'auto', pageText: true, imageOcr: true, ocrLang: 'auto', apiKey: '', hoverOriginal: true, keepOnNavigate: true, persistCache: true, autoSites: [] },
+    DEFAULTS: { target: 'en', source: 'auto', pageText: true, imageOcr: true, ocrLang: 'auto', apiKey: '', hoverOriginal: true, keepOnNavigate: true, persistCache: true, autoSites: [],
+      voices: {}, voiceRate: 1, offlineVoices: false,
+      engine: 'browser', neuralVoice: 'af_heart' }, // read aloud: the voice picked per language, speed (0.5-2), never use online browser voices; engine 'browser' | 'neural' (local AI voice) and its voice
     norm,
     name: (c) => { const k = norm(c); const m = L.find((x) => x[0] === k); return m ? m[1] : c || ''; },
     toTess: (c) => { const k = norm(c); const m = L.find((x) => x[0] === k); return m ? m[2] : null; },

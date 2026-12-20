@@ -23,8 +23,25 @@ All notable changes to this project are documented here. The format is based on
   toggle in the popup. Turning it off deletes the cache.
 - OCR language memory per site for the browser session, so the "wrong language, read
   again" step happens at most once per site.
+- **Read aloud** (<kbd>Alt</kbd>+<kbd>R</kbd>, popup button, right-click menu): reads the
+  selection or the text on the screen in the most natural voice installed for the language,
+  one sentence at a time, with the sentence highlighted and the page following along.
+  Pause/resume and skip, speed control, and a position that is remembered: the next read on
+  the same page (or the same result card) continues where you stopped. Each block is read
+  with a voice for its own language; hidden text, menus, buttons and code are skipped.
+- **Neural voice** (optional): a local AI voice (Kokoro-82M, English) that runs on the GPU through
+  WebGPU: no API key, nothing sent anywhere, one-time ~326 MB model download with progress and
+  a Remove button. Sentences are synthesised ahead of the voice (no gaps), pause/resume is exact,
+  and it falls back to a browser voice by itself if the engine or the GPU is not available.
+- Read aloud on translated pictures: the translated labels are read (book order, running heads
+  skipped) and highlighted, instead of whatever text the page holds under the picture.
+- Voice settings in the popup: voice per language with preview, speed, and
+  **Offline voices only**.
 
 ### Changed
+- The result card's **Listen** button now pauses, resumes and restarts instead of only
+  starting and cancelling, highlights the sentence being read, and handles long text (Chrome
+  silently cut long utterances off after about 15 seconds).
 - Faster OCR: the engine warms up when translation is switched on, uses a worker pool
   sized to the CPU, reads each image once at the scale Tesseract prefers, cuts pages into
   tiles that are read in parallel (cuts fall on blank rows), and caches recent results by

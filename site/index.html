@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenText Translate: translate everything you can see</title>
+<meta name="description" content="A free, open-source browser extension that translates web pages and the text inside images, scanned books, screenshots and paused videos. OCR runs on your computer. No account, no API key.">
+<meta name="theme-color" content="#060c0b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<a class="skip" href="#install">Skip to install steps</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="#top" aria-label="ScreenText Translate, home">
+      <span class="logo"><img src="logo.svg" width="32" height="30" alt=""></span>
+      <span class="brand-name">ScreenText Translate</span>
+    </a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="#how" class="hide-sm">How it works</a>
+      <a href="#uses" class="hide-sm">Use cases</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate" class="hide-sm">GitHub</a>
+    </nav>
+    <a class="btn sm" data-download href="https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- Opening shot: a foreign page, pixelated, is read and repainted in English as you scroll -->
+<section class="hero pin" id="hero" aria-labelledby="h-hero">
+  <div class="stick">
+    <canvas id="scene" role="img" aria-label="A Spanish book page, shown as coarse pixels, is scanned from left to right and replaced by its English translation."></canvas>
+    <div class="hero-copy">
+      <h1 id="h-hero">Translate everything you can&nbsp;<em>see.</em></h1>
+      <p class="lede">Web pages, yes. But also the words inside photos, scanned book pages, screenshots and paused videos. It reads them on your own computer, then paints the translation back where the words were.</p>
+      <div class="cta">
+        <a class="btn" data-download href="https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+          Download free
+        </a>
+        <a class="textlink" href="#how">See how it reads</a>
+      </div>
+      <p class="fine">Free and open source. No account, no API key. Chrome, Edge or Brave, version&nbsp;116 or later.</p>
+    </div>
+    <a class="scrollcue" href="#how" aria-label="Scroll to how it works"><span></span></a>
+  </div>
+</section>
+
+<!-- It reads the picture: select, read, repaint -->
+<section class="pin pin-sign" id="how" aria-labelledby="h-sign">
+  <div class="stick">
+    <div class="wrap sign-grid">
+      <div class="sign-copy">
+        <span class="kc" aria-label="Alt plus Shift plus S"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>S</kbd></span>
+        <h2 id="h-sign">Words inside pictures, too.</h2>
+        <p>Signs, slides, comics, photos from your phone, a paused lecture. If it is pixels on your screen, it can be read.</p>
+        <ol class="beats" id="beats">
+          <li class="on"><b>Drag a box</b><span>over the text you can't read.</span></li>
+          <li><b>It is read on this computer.</b><span>The screenshot is never uploaded.</span></li>
+          <li><b>Painted back in place,</b><span>in the colours sampled from the picture.</span></li>
+        </ol>
+        <div class="rline" aria-label="Sample translation card">
+          <p class="rc-text" id="rc-text" lang="en" data-en="Emergency exit" data-es="Sortie de secours">Emergency exit</p>
+          <div class="rc-actions">
+            <button type="button" id="rc-orig" aria-pressed="false">Original</button>
+            <button type="button" id="rc-listen">Listen</button>
+            <button type="button" id="rc-copy">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="sign-stage">
+        <canvas id="sign" role="img" aria-label="A sample French emergency-exit sign. A box is dragged around it, its pixels are read, and the English words 'Emergency exit' are painted over the original in the sign's own colours."></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pages -->
+<section class="chap" id="page" aria-labelledby="h-page">
+  <div class="wrap split">
+    <div class="copy">
+      <span class="kc" aria-label="Alt plus T"><kbd>Alt</kbd><kbd>T</kbd></span>
+      <h2 id="h-page">Translate the page where it stands.</h2>
+      <p>Every paragraph is translated in place, with links, bold and italics kept on the right words. New text that scrolls in later is translated as it appears. Press it again to get the original back.</p>
+    </div>
+    <div class="sample" aria-label="Sample paragraph">
+      <div class="seg" role="group" aria-label="Show the sample paragraph as">
+        <button type="button" id="seg-orig" aria-pressed="false">Original</button>
+        <button type="button" id="seg-tran" aria-pressed="true">Translated</button>
+      </div>
+      <div class="swap" id="swap">
+        <h3 id="mp-h" lang="en">Travel guide</h3>
+        <p id="mp-p" lang="en">Prices <span class="lk">include delivery</span> across Europe. Returns are <b>free for thirty days</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Books -->
+<section class="chap chap-book" id="books" aria-labelledby="h-book">
+  <div class="wrap">
+    <div class="copy wide">
+      <h2 id="h-book">A sentence that crosses the page stays one sentence.</h2>
+      <p>Scans and books are rebuilt into paragraphs in reading order across two-page spreads, with running headers and page numbers kept apart. The translation reads like a book, not like a pile of fragments.</p>
+    </div>
+    <div class="gutter" aria-label="Sample two-page spread and its translation">
+      <div class="pgs" lang="es">
+        <p><span class="run">Capítulo 3</span>El río baja de la montaña con prisa, como quien lleva una noticia. Pasa junto a los pinos, deja atrás el puente de piedra y, cuando por fin llega al valle, se detiene un momento a contar <mark>lo que</mark><span class="no">46</span></p>
+        <p><span class="run">El río</span><mark>vio.</mark> Los campos escuchan en silencio, y las nubes, que lo saben todo, fingen que no han oído nada.<span class="no">47</span></p>
+      </div>
+      <p class="joined" lang="en">…and, when it finally reaches the valley, it pauses for a moment to tell <mark>what it saw.</mark> The fields listen in silence, and the clouds, who know everything, pretend they have heard nothing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Voice -->
+<section class="chap chap-voice" id="voice" aria-labelledby="h-voice">
+  <div class="wrap split rev">
+    <div class="copy">
+      <span class="kc" aria-label="Alt plus R"><kbd>Alt</kbd><kbd>R</kbd></span>
+      <h2 id="h-voice">Read it aloud.</h2>
+      <p>Reads your selection, or the text on screen, in the most natural voice your browser has, and picks up where you paused. An optional neural voice runs on your graphics card (English only, one-time 326&nbsp;MB download).</p>
+    </div>
+    <div class="voice-demo" aria-hidden="true">
+      <canvas id="eq"></canvas>
+      <p class="karaoke" id="karaoke" lang="en">The fields listen in silence, and the clouds pretend they have heard nothing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Use cases -->
+<section class="chap uses" id="uses" aria-labelledby="h-uses">
+  <div class="wrap">
+    <div class="copy wide">
+      <h2 id="h-uses">Wherever the words get stuck.</h2>
+    </div>
+    <ul class="rows">
+      <li>
+        <div class="u-what"><b>A site in another language</b><span>Translate the whole page in place.</span></div>
+        <div class="u-say">
+          <p class="src" lang="fr"><i>FR</i>Les prix incluent la livraison dans toute l'Europe. Les retours sont gratuits pendant trente jours.</p>
+          <p class="out" lang="en"><i>EN</i>Prices include delivery across Europe. Returns are free for thirty days.</p>
+        </div>
+      </li>
+      <li>
+        <div class="u-what"><b>A scanned book or textbook</b><span>Both pages become one flow of paragraphs.</span></div>
+        <div class="u-say">
+          <p class="src" lang="de"><i>DE</i>Der Zug fuhr langsam durch das Tal, und niemand im Abteil sprach ein Wort.</p>
+          <p class="out" lang="en"><i>EN</i>The train moved slowly through the valley, and nobody in the compartment said a word.</p>
+        </div>
+      </li>
+      <li>
+        <div class="u-what"><b>A comic, slide or screenshot</b><span>Text inside the picture, repainted in place.</span></div>
+        <div class="u-say">
+          <p class="src" lang="ja"><i>JA</i>今日は雨が降るかもしれません。傘を持っていきましょう。</p>
+          <p class="out" lang="en"><i>EN</i>It might rain today. Let's take an umbrella.</p>
+        </div>
+      </li>
+      <li>
+        <div class="u-what"><b>A paused video or lecture</b><span>Drag a box over the subtitle or the slide.</span></div>
+        <div class="u-say">
+          <p class="src" lang="pt"><i>PT</i>Bem-vindos à aula de hoje. Vamos começar pelo princípio.</p>
+          <p class="out" lang="en"><i>EN</i>Welcome to today's class. Let's start at the beginning.</p>
+        </div>
+      </li>
+      <li>
+        <div class="u-what"><b>A PDF or a photo</b><span>Translate just the paragraph you're stuck on, and copy it from the card.</span></div>
+        <div class="u-say">
+          <p class="src" lang="it"><i>IT</i>Si prega di lasciare le chiavi alla reception prima delle dieci.</p>
+          <p class="out" lang="en"><i>EN</i>Please leave your keys at reception before ten.</p>
+        </div>
+      </li>
+      <li>
+        <div class="u-what"><b>Tired eyes, or learning the sound</b><span>Hear it, with the current sentence highlighted.</span></div>
+        <div class="u-say">
+          <p class="out big" lang="en"><i>EN</i><mark>The river comes down from the mountain</mark> in a hurry, like someone carrying news.</p>
+        </div>
+      </li>
+    </ul>
+    <p class="samplenote">All sample text above is invented for this page.</p>
+  </div>
+</section>
+
+<!-- Privacy, said once -->
+<section class="chap statement" aria-labelledby="h-priv">
+  <div class="wrap">
+    <h2 id="h-priv">Screenshots never leave your computer. Only the text to translate goes to Google's translation service.</h2>
+    <p>No account, no API key, no tracking. <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/PRIVACY.md">Read the privacy policy</a>.</p>
+  </div>
+</section>
+
+<!-- Install -->
+<section class="chap install" id="install" aria-labelledby="h-install">
+  <div class="wrap">
+    <div class="copy wide">
+      <h2 id="h-install">Install it in a few minutes.</h2>
+      <p>It is a free zip from GitHub, not a store listing, so it is yours to keep and to read. MIT licensed. Works in Chrome, Edge, Brave and other Chromium browsers, version 116 or later.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Download the zip</b><span>The latest <code>screentext-translate</code> zip from GitHub Releases.</span></li>
+      <li><b>Unzip it into a folder you will keep</b><span>The browser loads the extension from that folder, so don't move or delete it later.</span></li>
+      <li>
+        <b>Load it</b>
+        <span>Open your extensions page, turn on <i>Developer mode</i>, choose <i>Load unpacked</i> and pick the folder that holds <code>manifest.json</code>. Browsers don't let a web page open these addresses, so copy one and paste it into a new tab.</span>
+        <div class="addr">
+          <div class="copyrow"><code>chrome://extensions</code><button type="button" data-copy="chrome://extensions">Copy</button></div>
+          <div class="copyrow"><code>edge://extensions</code><button type="button" data-copy="edge://extensions">Copy</button></div>
+          <div class="copyrow"><code>brave://extensions</code><button type="button" data-copy="brave://extensions">Copy</button></div>
+        </div>
+      </li>
+      <li><b>Pin it</b><span>Click the puzzle icon, then the pin, and reload tabs that were already open.</span></li>
+    </ol>
+    <div class="cta">
+      <a class="btn" data-download href="https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest">Download the zip</a>
+      <a class="textlink" href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/docs/INSTALL.md">Full install guide</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Closing shot: the pixels resolve into the logo -->
+<footer class="foot" id="finale">
+  <div class="wrap finale">
+    <canvas id="logo-px" role="img" aria-label="The ScreenText Translate logo, resolving from coarse pixels to sharp."></canvas>
+    <div class="finale-copy">
+      <h2>Free, open source, and yours to keep.</h2>
+      <p>Found a bug, or something translated badly? Tell us on GitHub.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Armansiddiqui9/ScreenText-Translate/issues/new">Report an issue</a>
+        <a class="textlink" href="https://github.com/Armansiddiqui9/ScreenText-Translate">View the source</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap base-grid">
+    <p class="base-note">ScreenText Translate. MIT licensed.</p>
+    <nav aria-label="Product">
+      <a data-download href="https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest">Download</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/docs/INSTALL.md">Install guide</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/CHANGELOG.md">Changelog</a>
+    </nav>
+    <nav aria-label="Project">
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate">GitHub</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/SECURITY.md">Security</a>
+    </nav>
+    <nav aria-label="Legal">
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/Armansiddiqui9/ScreenText-Translate/blob/master/LICENSE">MIT License</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

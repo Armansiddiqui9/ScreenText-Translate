@@ -74,7 +74,7 @@ const csp = (m.content_security_policy && m.content_security_policy.extension_pa
 check(/script-src[^;]*'self'/.test(csp), 'CSP script-src allows only self + wasm', 'CSP script-src missing \'self\'');
 check(/'wasm-unsafe-eval'/.test(csp), "CSP has 'wasm-unsafe-eval' (needed by the OCR engine)");
 check(!/unsafe-eval'(?!.*wasm)|'unsafe-inline'|https?:/.test(csp.replace("'wasm-unsafe-eval'", '')), 'CSP has no unsafe-eval / unsafe-inline / remote script hosts');
-const own = ['background.js', 'content.js', 'offscreen.js', 'popup.js', 'langs.js'];
+const own = ['background.js', 'content.js', 'offscreen.js', 'popup.js', 'langs.js', 'speech.js'];
 for (const f of own) {
   if (!exists(f)) { bad('missing ' + f); continue; }
   const s = read(f);
@@ -118,7 +118,10 @@ const NEEDS = [
   [/Object\.groupBy|Map\.groupBy/, 117, 'Object.groupBy'],
   [/Promise\.withResolvers/, 119, 'Promise.withResolvers'],
   [/Array\.fromAsync/, 121, 'Array.fromAsync'],
-  [/Set\.prototype\.(union|intersection)|\.isSubsetOf\(/, 122, 'Set methods']
+  [/Set\.prototype\.(union|intersection)|\.isSubsetOf\(/, 122, 'Set methods'],
+  [/Intl\.Segmenter/, 87, 'Intl.Segmenter (read aloud)'],
+  [/\.checkVisibility\(/, 105, 'Element.checkVisibility (read aloud; guarded)', true],
+  [/color-mix\(/, 111, 'CSS color-mix (read-aloud highlight)']
 ];
 for (const [re, v, name, guarded] of NEEDS) {
   if (!re.test(src)) continue;
@@ -175,7 +178,7 @@ for (const [f] of all) {
 let pkg = 0;
 for (const f of walk('.').filter((p) => !/^(tests|docs|\.git|node_modules)\//.test(p))) pkg += fs.statSync(rel(f)).size;
 console.log('  info  extension size without tests/docs: ' + mb(pkg) + ' (lib is ' + Math.round((libTotal / pkg) * 100) + '%)');
-check(pkg < 20 * 1048576, 'package under 20 MB', 'package is larger than 20 MB');
+check(pkg < 60 * 1048576, 'package under 60 MB (OCR engine + the neural voice runtime; the 326 MB voice model is downloaded on demand, never packaged)', 'package is larger than 60 MB');
 const docs = exists('docs') ? walk('docs').reduce((s, f) => s + fs.statSync(rel(f)).size, 0) : 0;
 if (docs > 1048576) warn('docs/ is ' + mb(docs) + ' (screenshots); exclude it from the store package');
 

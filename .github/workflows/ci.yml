@@ -20,7 +20,7 @@ jobs:
       - name: Syntax check (node --check)
         run: |
           set -e
-          for f in *.js; do
+          for f in *.js *.mjs; do
             echo "checking $f"
             node --check "$f"
           done
@@ -44,6 +44,9 @@ jobs:
           else
             echo "tests/portability not present, skipping"
           fi
+
+      - name: Read-aloud engine tests
+        run: npm run test:speech
 
       - name: Build zip
         run: node scripts/build-zip.mjs

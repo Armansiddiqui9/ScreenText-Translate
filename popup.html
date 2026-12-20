@@ -37,7 +37,7 @@
       <button id="toggle" class="primary" type="button" data-mode="idle">
         <span id="toggleLabel">Translate this page</span>
         <span class="keys" data-cmd="toggle-page" aria-hidden="true"></span>
-        <span class="bar" aria-hidden="true"></span>
+        <span class="progress" aria-hidden="true"></span>
       </button>
 
       <div id="statusBox" class="status" data-tone="idle">
@@ -57,6 +57,11 @@
         <button id="rescan" class="tool" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="tool-text">Rescan images</span>
+        </button>
+        <button id="read" class="tool wide" type="button" title="Reads the selected text, or the text on the screen. Press again to pause or resume.">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="tool-text">Read aloud</span>
+          <span class="keys" data-cmd="read-aloud" aria-hidden="true"></span>
         </button>
       </section>
 
@@ -95,6 +100,57 @@
             <span class="row-help">Auto follows the page. Pick one if images use a different language.</span>
           </div>
 
+          <div class="subs">
+            <details id="readBox" class="sub">
+              <summary><span>Read aloud</span><svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div class="fold-body">
+              <div id="engineBox" class="field voice">
+                <label for="engine" class="row-title">Voice engine</label>
+                <select id="engine" aria-describedby="engineHelp">
+                  <option value="browser">Browser voices (instant)</option>
+                  <option value="neural">Neural voice (local, English)</option>
+                </select>
+                <span id="engineHelp" class="row-help"></span>
+                <div id="neuralBox" hidden>
+                  <div class="dl" id="neuralBarBox" hidden role="progressbar" aria-label="Downloading the voice model" aria-valuemin="0" aria-valuemax="100"><i id="neuralBar"></i></div>
+                  <div class="keyrow tight">
+                    <button id="neuralGet" class="btn" type="button">Download voice model</button>
+                    <button id="neuralDrop" class="btn ghost" type="button" hidden>Remove</button>
+                  </div>
+                  <label for="neuralVoice" class="row-title speed" id="neuralVoiceLabel">Neural voice</label>
+                  <div class="keyrow tight">
+                    <select id="neuralVoice">
+                      <option value="af_heart">Heart: warm, female</option>
+                      <option value="af_bella">Bella: expressive, female</option>
+                      <option value="af_nicole">Nicole: calm, female</option>
+                      <option value="af_sarah">Sarah: clear, female</option>
+                      <option value="af_sky">Sky: light, female</option>
+                      <option value="am_michael">Michael: steady, male</option>
+                      <option value="am_fenrir">Fenrir: deep, male</option>
+                      <option value="am_puck">Puck: lively, male</option>
+                      <option value="bf_emma">Emma: British, female</option>
+                      <option value="bm_george">George: British, male</option>
+                    </select>
+                    <button id="neuralTest" class="btn ghost" type="button">Preview</button>
+                  </div>
+                </div>
+              </div>
+              <div id="voiceBox" class="field voice">
+                <label for="voice" id="voiceLabel" class="row-title">Voice</label>
+                <div class="keyrow tight">
+                  <select id="voice" aria-describedby="voiceHelp"></select>
+                  <button id="voiceTest" class="btn ghost" type="button">Preview</button>
+                </div>
+                <span id="voiceHelp" class="row-help"></span>
+                <label for="voiceRate" class="row-title speed">Speed <output id="rateOut" for="voiceRate">1×</output></label>
+                <input id="voiceRate" type="range" min="0.7" max="1.6" step="0.05" value="1">
+              </div>
+              <label class="row" for="offlineVoices">
+                <span class="row-text"><span class="row-title">Offline voices only</span><span class="row-help">Never use a voice that streams from an online service. Some sound less natural.</span></span>
+                <input class="switch" type="checkbox" id="offlineVoices" role="switch">
+              </label>
+              </div>
+            </details>
           <details id="adv" class="sub">
             <summary><span>Advanced</span><svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
             <div class="fold-body">
@@ -106,6 +162,7 @@
               </div>
             </div>
           </details>
+          </div>
         </div>
       </details>
     </main>
@@ -131,6 +188,7 @@
   </div>
 
   <script src="langs.js"></script>
+  <script src="speech.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

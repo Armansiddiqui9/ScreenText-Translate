@@ -7,8 +7,11 @@
   "type": "commonjs",
   "engines": { "node": ">=18" },
   "scripts": {
-    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const fl=fs.readdirSync('.').filter(f=>f.endsWith('.js'));for(const f of fl){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('ok',f)}\"",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const fl=fs.readdirSync('.').filter(f=>/\\.m?js$/.test(f));for(const f of fl){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('ok',f)}\"",
     "build": "node scripts/build-zip.mjs",
-    "test:portability": "node tests/portability/check.js"
+    "site": "node scripts/serve-site.mjs",
+    "test:portability": "node tests/portability/check.js",
+    "test:speech": "node tests/speech/check.js",
+    "test": "npm run test:portability && npm run test:speech"
   }
 }

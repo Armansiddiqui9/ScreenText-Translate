@@ -45,6 +45,9 @@ WHAT IT DOES
 - Right-click actions for a selection, an image or the whole page, and Alt+T to translate or
   restore the page.
 - Hover over translated text to see the original.
+- Read aloud: press Alt+R to hear the selected text, or the text on the screen, in the most natural
+  voice your browser has. Pause and resume where you stopped, follow along with the highlighted
+  sentence, choose the voice and speed (or offline voices only). Uses the browser's own voices.
 - Remembers translations across browser restarts (can be switched off).
 
 TRANSLATION QUALITY
