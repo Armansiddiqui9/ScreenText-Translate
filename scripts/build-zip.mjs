@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Packs the extension's runtime files into dist/screentext-translate-<version>.zip.
+// Packs the extension's runtime files into dist/screentext-translate-v<version>.zip.
 //
 // Why a hand-written zip writer: it keeps the repo free of dependencies and works the same on
 // Windows, macOS and Linux (no PowerShell / `zip` binary needed). Entries are sorted and carry a
@@ -127,11 +127,48 @@ function makeZip(entries) {
 }
 
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+if (pkg.version !== manifest.version) {
+  console.error(`Version mismatch: package.json is ${pkg.version} but manifest.json is ${manifest.version}. Bump both.`);
+  process.exit(1);
+}
+if (!/^\d+(\.\d+){0,3}$/.test(manifest.version)) {
+  console.error(`manifest.json version "${manifest.version}" is not a valid Chrome version.`);
+  process.exit(1);
+}
+
 const files = collect();
+
+// Every file the manifest and the extension pages reference must be in the archive.
+function referenced() {
+  const refs = new Set();
+  const add = (f) => typeof f === 'string' && f && refs.add(f.replace(/^\//, ''));
+  add(manifest.background?.service_worker);
+  add(manifest.action?.default_popup);
+  Object.values(manifest.icons || {}).forEach(add);
+  Object.values(manifest.action?.default_icon || {}).forEach(add);
+  for (const c of manifest.content_scripts || []) [...(c.js || []), ...(c.css || [])].forEach(add);
+  for (const page of ['offscreen.html', 'popup.html']) {
+    const html = readFileSync(join(root, page), 'utf8');
+    for (const m of html.matchAll(/(?:src|href)=["']([^"'#?]+)["']/g)) if (!/^(https?:|data:|\/\/)/.test(m[1])) add(m[1]);
+  }
+  // Files offscreen.js loads through chrome.runtime.getURL / bundled language data.
+  const off = readFileSync(join(root, 'offscreen.js'), 'utf8');
+  for (const m of off.matchAll(/['"](lib\/[^'"]+)['"]/g)) add(m[1]);
+  return [...refs];
+}
+const have = new Set(files.map((f) => f.name));
+const missing = referenced().filter((f) => !have.has(f) && !(f === 'lib/core' && [...have].some((n) => n.startsWith('lib/core/'))));
+if (missing.length) {
+  console.error(['Referenced but not packed:', ...missing].join('\n  '));
+  process.exit(1);
+}
+if (!have.has('manifest.json')) throw new Error('manifest.json must be at the zip root');
+
 const zip = makeZip(files.map((f) => ({ name: f.name, data: readFileSync(f.abs) })));
 
 mkdirSync(outDir, { recursive: true });
-const outFile = join(outDir, `screentext-translate-${manifest.version}.zip`);
+const outFile = join(outDir, `screentext-translate-v${manifest.version}.zip`);
 writeFileSync(outFile, zip);
 
 console.log(`Packed ${files.length} files into ${outFile} (${(zip.length / 1024).toFixed(0)} KiB)`);

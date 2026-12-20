@@ -3,15 +3,9 @@
 Translate **everything you can see**: page text, and the text *inside* images, scanned book pages, canvases, screenshots and paused videos. It runs as a Chrome extension (Manifest V3). OCR runs on your computer, and you don't need an API key.
 
 <p align="center">
-  <img src="docs/screenshots/popup-light.png" width="300" alt="Popup, light theme">
+  <img src="docs/screenshots/popup.png" width="300" alt="The ScreenText Translate popup">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/popup-dark.png" width="300" alt="Popup, dark theme">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/card-light.png" width="420" alt="Translation card, light theme">
-  &nbsp;
-  <img src="docs/screenshots/card-dark.png" width="420" alt="Translation card, dark theme">
+  <img src="docs/screenshots/card.png" width="420" alt="A translation result card">
 </p>
 
 ---
@@ -49,12 +43,27 @@ The extension uses Google's free web translation endpoint. It doesn't send text 
 
 ## Install (2 minutes)
 
-1. Download or clone this folder.
-2. Open **`chrome://extensions`** in Chrome, Edge, Brave or another Chromium browser (version 116 or later).
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the `ScreenText-Translate` folder.
-5. Pin the extension (puzzle icon, then the pin) so the popup is one click away.
-6. Reload any tabs that were already open. Clicking the popup also injects the extension into the current tab.
+Free and open source (MIT). No store, no fees.
+
+1. Download the latest `screentext-translate-v<version>.zip` from [Releases](https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest).
+2. **Unzip it** to a folder you will keep (Chrome loads the extension from that folder, so don't delete or move it later).
+3. Open **`chrome://extensions`** in Chrome, Edge (`edge://extensions`), Brave (`brave://extensions`) or another Chromium browser (version 116 or later).
+4. Turn on **Developer mode** (top right).
+5. Click **Load unpacked** and choose the folder that directly contains `manifest.json`.
+6. Pin the extension (puzzle icon, then the pin) so the popup is one click away.
+7. Reload any tabs that were already open. Clicking the popup also injects the extension into the current tab.
+
+**Or clone the repo:** `git clone https://github.com/Armansiddiqui9/ScreenText-Translate.git`, then do steps 3 to 7 and choose the cloned folder (the one with `manifest.json`).
+
+Step-by-step help, updating, uninstalling and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+
+## Quick start
+
+1. Open any web page in a language you don't read.
+2. Click the ScreenText Translate icon and choose your language, then press **Translate this page** (or press <kbd>Alt</kbd>+<kbd>T</kbd>).
+3. Text on the page is translated in place. Text inside images, scans and canvases is read by the built-in OCR and translated too, so give it a moment the first time.
+4. Need just one spot, such as a video frame, a PDF or a photo? Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and drag a box over it. A result card appears with **Original**, **Listen** and **Copy**.
+5. Press <kbd>Alt</kbd>+<kbd>T</kbd> again to go back to the original page.
 
 ## Use
 
@@ -129,18 +138,18 @@ Full details: [PRIVACY.md](PRIVACY.md).
 
 ## Build from source
 
-There is no build step: the repository folder is the extension (see **Install** above). To make a clean package for the Chrome Web Store or Edge Add-ons you need Node.js 18 or later:
+There is no build step: the repository folder is the extension (see **Install** above). To make a clean installable zip yourself you need Node.js 18 or later:
 
 ```bash
 npm run check    # syntax-check every top-level .js file
-npm run build    # writes dist/screentext-translate-<version>.zip
+npm run build    # writes dist/screentext-translate-v<version>.zip, the same file attached to each GitHub Release
 ```
 
-The zip contains only the runtime files (manifest, scripts, popup, icons, `lib/`, licences). It leaves out `tests/`, `docs/`, `scripts/` and `.github/`. The script has no dependencies.
+`npm run build` also fails if `package.json` and `manifest.json` versions differ or a referenced file is missing. The zip contains only the runtime files (manifest, scripts, popup, icons, `lib/`, licences). It leaves out `tests/`, `docs/`, `scripts/` and `.github/`. The script has no dependencies.
 
 ## Project status
 
-Version 1.1.0 is the current manifest version; 1.2.0 is in development (see [CHANGELOG.md](CHANGELOG.md)). Install it unpacked as described above; a draft store listing is in [docs/STORE_LISTING.md](docs/STORE_LISTING.md). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative.
+The current version is in `manifest.json`; see [CHANGELOG.md](CHANGELOG.md) for what changed. Releases are distributed as a zip on [GitHub Releases](../../releases), free, with no store account or fee; unzip it and load it unpacked as described above. Publishing to a browser store is optional and not planned (a draft listing is kept in [docs/STORE_LISTING.md](docs/STORE_LISTING.md) in case that changes). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative.
 
 ## Contributing
 

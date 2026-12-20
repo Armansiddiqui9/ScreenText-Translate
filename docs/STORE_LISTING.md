@@ -1,5 +1,7 @@
 # Store listing draft (Chrome Web Store / Edge Add-ons)
 
+> Store publishing is optional and not required: releases are distributed free as a zip on GitHub Releases.
+
 Copy these texts into the store dashboards. Keep them in sync with `README.md`,
 `PRIVACY.md` and `manifest.json`.
 
@@ -110,6 +112,6 @@ Privacy policy URL: the rendered `PRIVACY.md` in the repository
 
 - Icon 128x128: `icons/icon128.png`
 - Screenshots (1280x800 or 640x400): capture from the real extension; the files in
-  `docs/screenshots/` show the popup and result card in both themes.
+  `docs/screenshots/` show the popup and result card.
 - Small promo tile 440x280 (optional but recommended).
 - Support URL: the repository's issue tracker.

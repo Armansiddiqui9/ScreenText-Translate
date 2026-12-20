@@ -48,7 +48,7 @@ so keep that list tidy.
 
 ```bash
 npm run check              # node --check on every top-level .js file
-npm run build              # writes dist/screentext-translate-<version>.zip
+npm run build              # writes dist/screentext-translate-v<version>.zip
 npm run test:portability   # available when tests/portability exists
 ```
 
@@ -128,6 +128,7 @@ the service worker and the offscreen document.
 
 1. Update `version` in `manifest.json` and `package.json`, and move the *Unreleased*
    section of `CHANGELOG.md` under the new version and date.
-2. Run `npm run check` and `npm run build`.
-3. Upload `dist/screentext-translate-<version>.zip` to the Chrome Web Store / Edge Add-ons
-   and attach it to the GitHub release.
+2. Run `npm run check` and `npm run build` (the build fails if the two versions differ).
+3. Commit, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The *Release*
+   workflow checks the tag matches `manifest.json`, builds the zip and publishes a GitHub
+   Release with it attached, using that version's `CHANGELOG.md` section as notes.
