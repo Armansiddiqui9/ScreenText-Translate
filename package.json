@@ -1,0 +1,14 @@
+{
+  "name": "screentext-translate",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Chrome MV3 extension that translates page text and the text inside images, scans and video frames (built-in OCR).",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');const fl=fs.readdirSync('.').filter(f=>f.endsWith('.js'));for(const f of fl){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('ok',f)}\"",
+    "build": "node scripts/build-zip.mjs",
+    "test:portability": "node tests/portability/check.js"
+  }
+}

@@ -1,0 +1,88 @@
+{
+ "id": "dlg_es_guill",
+ "desc": "Spanish «comillas latinas» turns, ragged right, no gaps, short replies",
+ "lang": "spa",
+ "size": [
+  900,
+  640
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "body",
+   "text": "«¿Vienes a la fiesta?», preguntó Marta.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«No lo sé. Estoy muy cansado», respondió Javier.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Siempre dices lo mismo».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Porque siempre es verdad».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Venga, solo una hora».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Está bien, pero a las once me voy».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«¡Perfecto! Te recojo a las nueve».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«¿Y quién más va?»",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Los de siempre. Y Laura, si consigue salir del trabajo».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Ah».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«¿Qué pasa con Laura?»",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Nada. Absolutamente nada».",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Javier…»",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "«Te he dicho que nada. Nos vemos a las nueve».",
+   "dialog": true
+  }
+ ]
+}

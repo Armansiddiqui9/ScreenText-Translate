@@ -1,0 +1,103 @@
+{
+ "id": "chat_ui",
+ "desc": "phone chat screenshot (390x750 css @2x), bubbles + timestamps + status bar",
+ "lang": "spa",
+ "size": [
+  780,
+  1500
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0,
+  "noise": 0,
+  "jpeg": 0.92
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "any",
+   "text": "Marta López"
+  },
+  {
+   "role": "body",
+   "text": "Hola, ¿estás despierta?"
+  },
+  {
+   "role": "body",
+   "text": "Sí, acabo de terminar de cenar. ¿Qué pasa?"
+  },
+  {
+   "role": "body",
+   "text": "Mañana tenemos la reunión a las nueve en lugar de las diez."
+  },
+  {
+   "role": "body",
+   "text": "Vale, gracias por avisar."
+  },
+  {
+   "role": "body",
+   "text": "¿Puedes traer los informes impresos? Yo me encargo del café."
+  },
+  {
+   "role": "body",
+   "text": "Claro. Además llevaré la presentación en el portátil por si acaso falla el proyector."
+  },
+  {
+   "role": "body",
+   "text": "Perfecto."
+  },
+  {
+   "role": "body",
+   "text": "Nos vemos mañana entonces."
+  },
+  {
+   "role": "body",
+   "text": "Hasta mañana"
+  },
+  {
+   "role": "meta",
+   "text": "22:41",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:41",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:42",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:43",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:43",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:45",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:45",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:46",
+   "optional": true
+  },
+  {
+   "role": "meta",
+   "text": "22:46",
+   "optional": true
+  }
+ ]
+}

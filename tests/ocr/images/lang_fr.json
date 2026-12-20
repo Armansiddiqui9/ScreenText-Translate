@@ -1,0 +1,30 @@
+{
+ "id": "lang_fr",
+ "desc": "fr prose page: heading + 2 paragraphs",
+ "lang": "fra",
+ "size": [
+  900,
+  760
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "heading",
+   "text": "Le phare abandonné"
+  },
+  {
+   "role": "body",
+   "text": "Pendant presque quarante ans, le phare du fond de la baie était resté vide, sa peinture blanche s'écaillant en longues bandes et sa grande lampe recouverte d'une bâche que le vent avait mise en lambeaux. Les villageois l'évitaient, non par superstition exactement, mais parce que personne ne se souvenait plus pourquoi on avait cessé de s'y rendre."
+  },
+  {
+   "role": "body",
+   "text": "Lorsque Hélène hérita de la maison du gardien, léguée par une tante qu'elle n'avait jamais rencontrée, elle s'attendait à quelques pièces humides et à une pile de factures impayées. Elle trouva à la place une table dressée pour deux, une bouilloire encore chaude sur le poêle et un journal de bord dont la dernière entrée datait du matin même."
+  }
+ ]
+}

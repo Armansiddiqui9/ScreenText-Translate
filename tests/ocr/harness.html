@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OCR harness (dev only)</title>
+<script>
+  // Minimal chrome.* stub so the REAL offscreen.js (runOcr, pools, tiling, paragraph rebuild) runs outside the extension.
+  const q = new URLSearchParams(location.search);
+  const cores = +q.get('cores') || 0;
+  if (cores) Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => cores });
+  const mem = +q.get('mem') || 8;
+  Object.defineProperty(navigator, 'deviceMemory', { get: () => mem });
+  const listeners = [];
+  window.chrome = {
+    runtime: {
+      getURL: (p) => location.origin + '/' + p,
+      sendMessage: () => Promise.resolve(),
+      onMessage: { addListener: (fn) => listeners.push(fn) }
+    }
+  };
+  // language data: serve the host's cached copy instead of the CDN mirrors
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (u, o) => {
+    const m = String(u).match(/@tesseract\.js-data\/(\w+)@/);
+    return realFetch(m ? '/__lang/' + m[1] + '.traineddata.gz' : u, o);
+  };
+  window.__STT_PROF = { tiles: [], t: {} };
+  // post a message exactly like background.js does and wait for the reply
+  window.post = (msg) => new Promise((res) => {
+    let done = false;
+    const send = (r) => { if (!done) { done = true; res(r); } };
+    for (const fn of listeners) { if (fn(msg, {}, send) === true) return; }
+    send(undefined);
+  });
+  window.grayCache = {};
+  // what content.js sends: a grayscale PNG data URL of the crop (optionally with `bust` junk bytes so the result cache misses)
+  window.loadImage = async (name, color) => {
+    const key = name + color;
+    if (window.grayCache[key]) return window.grayCache[key];
+    const blob = await (await fetch('/tests/ocr/images/' + name + '.jpg')).blob();
+    const bmp = await createImageBitmap(blob);
+    const cv = new OffscreenCanvas(bmp.width, bmp.height);
+    const cx = cv.getContext('2d');
+    cx.drawImage(bmp, 0, 0);
+    if (!color) {
+      const d = cx.getImageData(0, 0, bmp.width, bmp.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) { const g = (a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8; a[i] = a[i + 1] = a[i + 2] = g; }
+      cx.putImageData(d, 0, 0);
+    }
+    const png = await cv.convertToBlob({ type: 'image/png' });
+    const url = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(png); });
+    window.grayCache[key] = { url, bytes: png.size, w: bmp.width, h: bmp.height };
+    return window.grayCache[key];
+  };
+  window.ocr = async (name, lang, { bust = 0, color = false } = {}) => {
+    const im = await window.loadImage(name, color);
+    let image = im.url;
+    if (bust) { // a different byte count changes the cache key; PNG decoders ignore bytes after IEND
+      const b = await (await fetch(im.url)).blob();
+      image = URL.createObjectURL(new Blob([b, new Uint8Array(bust)], { type: 'image/png' }));
+    }
+    window.__STT_PROF.tiles = []; window.__STT_PROF.t = {}; window.__STT_PROF.fallback = false;
+    const t0 = performance.now();
+    const reply = await window.post({ target: 'offscreen', type: 'ocr', image, lang });
+    const wall = performance.now() - t0;
+    if (bust) URL.revokeObjectURL(image);
+    return { reply, wall, prof: JSON.parse(JSON.stringify(window.__STT_PROF)), size: [im.w, im.h], pngBytes: im.bytes };
+  };
+  const js = q.get('js') || 'offscreen.js';
+  document.write('<script src="/lib/tesseract.min.js"><\/script><script src="/' + js + '"><\/script>');
+</script>

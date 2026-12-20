@@ -1,0 +1,68 @@
+{
+ "id": "dlg_en_quotes",
+ "desc": "English \"quoted\" dialogue with narration",
+ "lang": "eng",
+ "size": [
+  900,
+  620
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "body",
+   "text": "The kitchen was quiet except for the ticking of the clock above the stove.",
+   "dialog": false
+  },
+  {
+   "role": "body",
+   "text": "\"Did you hear that?\" Anna whispered.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"Hear what?\"",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"Footsteps. On the stairs.\"",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"It's an old house, it makes noises.\"",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"Not like that, Tom.\"",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "He put his cup down and listened. For a moment there was nothing, and then, very clearly, a door closed upstairs.",
+   "dialog": false
+  },
+  {
+   "role": "body",
+   "text": "\"Stay here,\" he said.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"No way. I'm coming with you.\"",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "\"Fine. But keep behind me.\"",
+   "dialog": true
+  }
+ ]
+}

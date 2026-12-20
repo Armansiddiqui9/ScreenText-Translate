@@ -1,0 +1,85 @@
+{
+ "id": "spread_es_skew",
+ "desc": "two-page spread 1500x1000, font 17/25px, rotated 0.35deg",
+ "lang": "spa",
+ "size": [
+  1500,
+  1000
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.8,
+  "noise": 9,
+  "jpeg": 0.78
+ },
+ "note": "11 paragraphs fit, paragraph #5 flows left->right",
+ "truth": [
+  {
+   "role": "header",
+   "text": "12 EL CAMINO DE LAS SOMBRAS"
+  },
+  {
+   "role": "header",
+   "text": "LUCÍA RAMOS 13"
+  },
+  {
+   "role": "heading",
+   "text": "III. La llegada al valle"
+  },
+  {
+   "role": "body",
+   "text": "Cuando llegaron al valle, la tarde ya empezaba a caer sobre los tejados de pizarra y el humo de las chimeneas subía recto, como si nadie en el pueblo se atreviera a respirar. Lucía detuvo el carro junto a la fuente y miró a su alrededor sin decir nada. Todo estaba exactamente donde ella lo recordaba, salvo las personas, que parecían haberse vuelto más pequeñas y más silenciosas durante los años de su ausencia.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "En la casa grande, la que había pertenecido a su abuelo, las ventanas estaban cerradas con tablones y el jardín se había convertido en una maraña de zarzas. Una gallina caminaba con indiferencia por el umbral. Lucía pensó que la casa también la estaba mirando, con ese rencor tranquilo de las cosas que han esperado demasiado tiempo a que alguien regrese.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Aquella noche cenaron pan duro y queso en la cocina de una vecina que se negó a cobrarles nada. La mujer hablaba sin parar de la cosecha, de las deudas, de un hijo que se había marchado a la ciudad y no escribía nunca. Lucía asentía de vez en cuando, pero su atención estaba puesta en el sonido de la lluvia contra los cristales, que había empezado a caer con una puntualidad casi ofensiva.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Durante los días siguientes se dedicó a limpiar las habitaciones una por una. Encontró cartas atadas con cintas descoloridas, un reloj que se había detenido a las cuatro y diez, y un cuaderno de tapas negras en el que su abuelo había anotado, con una letra minuciosa y temblorosa, los nombres de todos los que habían cruzado el puente durante el último invierno.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Al principio no le dio importancia. Los nombres eran los de cualquier aldea: campesinos, pastores, un par de arrieros, la viuda del molinero. Pero a medida que pasaba las páginas advirtió que algunos estaban tachados con una sola raya firme, y que junto a cada uno de ellos había una fecha y una palabra que no lograba descifrar del todo, escrita siempre con la misma tinta rojiza.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "El párroco, un hombre menudo que olía a cera y a tabaco, la recibió en la sacristía con una cortesía excesiva. Escuchó su pregunta sin parpadear y luego se puso a ordenar unos papeles que no necesitaban ningún orden. Dijo que su abuelo había sido un hombre piadoso, que los tiempos eran difíciles y que algunas cosas era mejor dejarlas descansar bajo la tierra donde estaban.",
+   "flows": true
+  },
+  {
+   "role": "body",
+   "text": "Lucía salió de la iglesia con la sensación de haber tocado un hilo del que no convenía tirar. Sin embargo, mientras cruzaba la plaza, comprendió que ya era demasiado tarde para olvidarlo. Había leído los nombres, había visto las fechas, y en algún lugar de su memoria una voz muy antigua empezaba a repetir, con paciencia infinita, las sílabas que no había sabido leer.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Esa misma semana subió hasta el puente, a pesar del frío y de las advertencias de la vecina. El río bajaba crecido, color de barro, arrastrando ramas y espuma. Se apoyó en la baranda de piedra y esperó, sin saber muy bien qué esperaba, hasta que las campanas dieron las seis y una niña descalza apareció al otro lado, inmóvil, mirándola con unos ojos demasiado serios.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "La niña no dijo una palabra. Levantó la mano, señaló el agua y volvió a bajarla. Después dio media vuelta y echó a correr por el sendero que llevaba al molino. Lucía se quedó un rato más junto a la baranda, con el corazón golpeándole las costillas, convencida de que acababa de recibir una respuesta a una pregunta que todavía no había formulado.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Los habitantes del valle tenían una manera particular de callar. No era el silencio de quien no tiene nada que decir, sino el de quien ha decidido con mucho cuidado qué cosas se pueden pronunciar en voz alta. Lucía aprendió a reconocerlo en los gestos, en las pausas, en la forma en que las conversaciones se desviaban hacia el tiempo o el precio del trigo cada vez que ella entraba en una tienda.",
+   "flows": false
+  },
+  {
+   "role": "body",
+   "text": "Pasaron tres semanas antes de que se atreviera a abrir el último cajón del escritorio. Dentro había un mapa dibujado a mano, doblado en ocho partes, con una cruz sobre el molino abandonado y una frase al margen: «Aquí termina lo que yo empecé». La tinta era fresca. Alguien había estado allí después de la muerte de su abuelo.",
+   "flows": false
+  }
+ ]
+}

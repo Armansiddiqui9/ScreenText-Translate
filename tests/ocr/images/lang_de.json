@@ -1,0 +1,30 @@
+{
+ "id": "lang_de",
+ "desc": "de prose page: heading + 2 paragraphs",
+ "lang": "deu",
+ "size": [
+  900,
+  760
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "heading",
+   "text": "Der verlassene Leuchtturm"
+  },
+  {
+   "role": "body",
+   "text": "Fast vierzig Jahre lang hatte der Leuchtturm am Ende der Bucht leer gestanden, die weiße Farbe blätterte in langen Streifen ab, und die große Lampe war mit einer Plane bedeckt, die der Wind in Fetzen gerissen hatte. Die Dorfbewohner mieden ihn, nicht aus Aberglauben, sondern weil sich niemand mehr erinnern konnte, warum sie aufgehört hatten, dorthin zu gehen."
+  },
+  {
+   "role": "body",
+   "text": "Als Helene das Wärterhaus von einer Tante erbte, die sie nie kennengelernt hatte, erwartete sie ein paar feuchte Zimmer und einen Stapel unbezahlter Rechnungen. Stattdessen fand sie einen für zwei Personen gedeckten Tisch, einen noch warmen Wasserkessel auf dem Herd und ein Logbuch, dessen letzter Eintrag von diesem Morgen stammte."
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "id": "vague_caps",
+ "desc": "ALL CAPS warning sign (large bold) + small sentence",
+ "lang": "spa",
+ "size": [
+  1000,
+  700
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.5,
+  "noise": 5,
+  "jpeg": 0.86
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "any",
+   "text": "ATENCIÓN"
+  },
+  {
+   "role": "any",
+   "text": "PROHIBIDO EL PASO"
+  },
+  {
+   "role": "any",
+   "text": "SOLO PERSONAL AUTORIZADO"
+  },
+  {
+   "role": "any",
+   "text": "Zona en obras. Utilice el desvío por la calle Mayor."
+  }
+ ]
+}

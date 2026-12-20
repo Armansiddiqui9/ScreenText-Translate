@@ -1,0 +1,23 @@
+{
+ "id": "vague_runon",
+ "desc": "one huge run-on block, no punctuation (expect a split at ~1200 chars max)",
+ "lang": "spa",
+ "size": [
+  1000,
+  700
+ ],
+ "maxChars": 1200,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "body",
+   "text": "y entonces fui a la tienda de la esquina porque me hacía falta pan y también leche y el señor de siempre me dijo que ya no quedaba nada de pan pero que podía esperar un rato porque estaban a punto de sacar una hornada nueva así que me senté en el banco de fuera y me puse a mirar a la gente pasar y vi a la vecina del tercero con su perro que no deja de ladrar a nadie y luego pasó un chico en bicicleta que casi se choca con un coche y el coche pitó y el chico se cayó pero se levantó enseguida y se rió y siguió pedaleando como si nada y yo pensé que la vida es así a veces te caes y te levantas y sigues y luego salió el panadero con el pan caliente y me lo dio en una bolsa de papel y me dijo que invitaba la casa porque era mi cumpleaños y yo no sabía que se acordaba y le di las gracias y volví a casa caminando despacio con el pan debajo del brazo y el olor del pan me hizo acordar de cuando era pequeño y mi abuela hacía pan los domingos en el horno de leña del patio y nos dejaba a los niños amasar un trocito cada uno y luego lo cocía con el resto y era el mejor pan del mundo aunque estuviera un poco quemado por abajo y cuando llegué a casa mi madre ya había puesto la mesa y me estaba esperando con una sonrisa y una tarta pequeña con una vela encendida en el centro y todos cantaron aunque desafinaban mucho y yo apagué la vela y pedí un deseo que no voy a contar a nadie porque si lo cuento no se cumple",
+   "huge": true
+  }
+ ]
+}

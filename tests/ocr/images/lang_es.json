@@ -1,0 +1,30 @@
+{
+ "id": "lang_es",
+ "desc": "es prose page: heading + 2 paragraphs",
+ "lang": "spa",
+ "size": [
+  900,
+  760
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "heading",
+   "text": "El faro abandonado"
+  },
+  {
+   "role": "body",
+   "text": "Durante casi cuarenta años el faro del fondo de la bahía había permanecido vacío, con la pintura blanca desprendida en largas tiras y la gran lámpara cubierta por una lona que el viento había desgarrado. Los vecinos lo evitaban, no tanto por superstición como porque ya nadie recordaba por qué habían dejado de acercarse."
+  },
+  {
+   "role": "body",
+   "text": "Cuando Elena heredó la casa del farero de una tía a la que nunca había conocido, esperaba encontrar unas cuantas habitaciones húmedas y un montón de facturas sin pagar. En cambio halló una mesa puesta para dos, una tetera todavía caliente sobre la cocina y un cuaderno de bitácora cuya última anotación era de aquella misma mañana."
+  }
+ ]
+}

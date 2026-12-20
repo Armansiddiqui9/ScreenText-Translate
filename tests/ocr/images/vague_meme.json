@@ -1,0 +1,26 @@
+{
+ "id": "vague_meme",
+ "desc": "meme: white Impact caption with black outline, top and bottom, over a photo-like background",
+ "lang": "spa",
+ "size": [
+  900,
+  700
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.7,
+  "noise": 9,
+  "jpeg": 0.78
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "any",
+   "text": "CUANDO TE DICEN QUE"
+  },
+  {
+   "role": "any",
+   "text": "MAÑANA ES LUNES OTRA VEZ"
+  }
+ ]
+}

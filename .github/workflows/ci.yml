@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check (node --check)
+        run: |
+          set -e
+          for f in *.js; do
+            echo "checking $f"
+            node --check "$f"
+          done
+
+      - name: Manifest is valid JSON and files exist
+        run: |
+          node -e "
+            const m = require('./manifest.json');
+            const fs = require('fs');
+            const files = [m.background.service_worker, m.action.default_popup,
+              ...Object.values(m.icons), ...m.content_scripts.flatMap(c => c.js)];
+            const missing = files.filter(f => !fs.existsSync(f));
+            if (missing.length) { console.error('missing:', missing); process.exit(1); }
+            console.log('manifest ok, version', m.version);
+          "
+
+      - name: Portability test
+        run: |
+          if [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.['test:portability'] ? 0 : 1)"; then
+            npm run test:portability
+          else
+            echo "tests/portability not present, skipping"
+          fi
+
+      - name: Build zip
+        run: node scripts/build-zip.mjs

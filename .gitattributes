@@ -1,0 +1,24 @@
+# Normalise line endings: LF in the repository and in checkouts.
+* text=auto eol=lf
+
+# Source and docs
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.json  text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yml   text eol=lf
+LICENSE text eol=lf
+
+# Binary files
+*.wasm binary
+*.gz   binary
+*.png  binary
+*.zip  binary
+
+# Vendored bundles: keep out of language statistics and diffs
+lib/** linguist-vendored
+lib/*.min.js -diff
+lib/core/** -diff

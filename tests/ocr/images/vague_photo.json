@@ -1,0 +1,26 @@
+{
+ "id": "vague_photo",
+ "desc": "text over a coloured photo-like background (white with shadow + dark on light)",
+ "lang": "spa",
+ "size": [
+  1100,
+  700
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.8,
+  "noise": 10,
+  "jpeg": 0.8
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "any",
+   "text": "El mar siempre vuelve a la orilla, aunque nadie lo espere."
+  },
+  {
+   "role": "any",
+   "text": "Fotografía tomada en la costa norte durante el último verano."
+  }
+ ]
+}

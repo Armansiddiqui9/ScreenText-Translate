@@ -1,0 +1,34 @@
+{
+ "id": "vague_mixed",
+ "desc": "flyer: mixed sizes on a coloured background",
+ "lang": "spa",
+ "size": [
+  1000,
+  1000
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.5,
+  "noise": 5,
+  "jpeg": 0.85
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "any",
+   "text": "FIESTA DEL PUEBLO"
+  },
+  {
+   "role": "any",
+   "text": "Música, comida y baile para toda la familia"
+  },
+  {
+   "role": "any",
+   "text": "Este año la fiesta empezará el sábado a las seis de la tarde en la plaza mayor. Habrá puestos de comida tradicional, juegos para los niños y un concierto de la banda municipal. La entrada es libre y gratuita para todos los vecinos."
+  },
+  {
+   "role": "any",
+   "text": "Organiza: Ayuntamiento de Villanueva · Más información en el teléfono 555 123 456"
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+# ScreenText Translate
+
+Translate **everything you can see**: page text, and the text *inside* images, scanned book pages, canvases, screenshots and paused videos. It runs as a Chrome extension (Manifest V3). OCR runs on your computer, and you don't need an API key.
+
+<p align="center">
+  <img src="docs/screenshots/popup-light.png" width="300" alt="Popup, light theme">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/popup-dark.png" width="300" alt="Popup, dark theme">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/card-light.png" width="420" alt="Translation card, light theme">
+  &nbsp;
+  <img src="docs/screenshots/card-dark.png" width="420" alt="Translation card, dark theme">
+</p>
+
+---
+
+## What it does
+
+| | |
+|---|---|
+| **Page text** | Translates every paragraph. Text inside links, bold and italics is sent together with its paragraph, so sentences keep their meaning. It also covers shadow DOM, iframes, infinite scroll and single-page apps. |
+| **Text in images** | Takes a screenshot of the visible tab and reads it with the bundled Tesseract OCR engine. The translation is painted over the original, matched to the paper colour and font size. |
+| **Books & scans** | Rebuilds paragraphs in reading order across two-page spreads, so a sentence that runs from the left page onto the right one is translated as one sentence. Page headers are read separately. |
+| **Scrolling** | Text that's already translated stays put. Only newly revealed text is read, and it appears below as you scroll, with no flicker or re-reading. |
+| **Page flips** | Detects when an image or canvas changes and reads the new page. Pages you've seen before come back instantly from the cache. |
+| **Area select** | Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and drag a box over anything on screen, such as a video frame, a PDF or a photo. |
+
+### Translation quality without an API key
+
+The extension uses Google's free web translation endpoint. It doesn't send text one line at a time. Instead:
+
+* **Whole documents, not fragments.** Consecutive paragraphs are packed into one request as marked-up HTML (`<p i="0">…</p><p i="1">…</p>`), so the translator sees surrounding sentences, pronouns and terms. The answer is split back using the markers. If the markers come back damaged, those items are re-sent one by one, so a translation can never land in the wrong place.
+* **Inline formatting kept.** Each text node in a paragraph is wrapped as `<a i="N">`, so links and bold words stay attached to the right translated words.
+* **OCR paragraphs healed.** Lines are regrouped into real paragraphs: across OCR tile cuts, across the gap between two pages, with hyphenated words rejoined and running headers separated.
+
+### Speed
+
+* The OCR engine starts warming up as soon as translation is switched on, with a pool of workers sized to your CPU and memory (1 on a 2-core laptop, up to 5 on big machines).
+* Each image is read once, at the scale Tesseract likes best (about 38 px per line). That scale is estimated before reading, not by reading twice.
+* Each page is cut into tiles that are read in parallel, and the cuts only fall on blank rows.
+* Recent OCR results are kept, keyed by the image's pixels, so flipping back to a page is instant.
+* Up to 6 translation requests run at once. Text on screen goes first, and identical requests are merged.
+* Translations are cached across browser restarts. You can turn this off with **Remember translations**.
+* The OCR language that worked for a site is remembered for the browser session, so the "wrong language, read again" step happens at most once per site.
+
+---
+
+## Install (2 minutes)
+
+1. Download or clone this folder.
+2. Open **`chrome://extensions`** in Chrome, Edge, Brave or another Chromium browser (version 116 or later).
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the `ScreenText-Translate` folder.
+5. Pin the extension (puzzle icon, then the pin) so the popup is one click away.
+6. Reload any tabs that were already open. Clicking the popup also injects the extension into the current tab.
+
+## Use
+
+| Action | How |
+|---|---|
+| Translate / restore the page | Toolbar icon → **Translate this page**, or <kbd>Alt</kbd>+<kbd>T</kbd> |
+| Translate an area of the screen | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, then drag |
+| Translate a selection | Select text → right-click → **Translate selected text** |
+| Translate one image | Right-click the image → **Translate text in this image** |
+| See the original | Hover a translated image label (it fades) or translated text (tooltip) |
+| Use the result card | After area select or a selection translate: **Original** shows the source text, **Listen** reads the translation aloud with your browser's speech voices, **Copy** copies it |
+| Re-read images | Popup → **Rescan images** (useful for paused videos) |
+| Always translate a site | Popup → **Always translate example.com** |
+
+Change the shortcuts at `chrome://extensions/shortcuts`.
+
+### Popup settings
+
+* **From / To.** Click a language to search; recently used targets are listed first. The swap button works once a source language is set.
+* **Page text / Text in images.** Turn either part on or off.
+* **Original on hover.** Shows the original text when you point at a translation.
+* **Keep going across pages.** Translation stays on as you follow links in the tab.
+* **Remember translations.** Keeps a translation cache on this computer so pages you revisit load instantly. Turning it off deletes the cache.
+* **Image text language.** Leave it on *Auto*, or pick the language if a picture is in a different language than its page. English OCR is bundled; other languages download once on first use.
+* **Advanced → API key.** Optional. You can paste a Google Cloud Translation key if the free endpoint starts throttling you (HTTP 429).
+
+---
+
+## How it's built
+
+```
+manifest.json     MV3 manifest, shortcuts, permissions
+background.js     Service worker: translation engine (context packing, cache, retries, priority), screenshots, routing
+offscreen.js      Offscreen document: Tesseract worker pool, tiling, paragraph reconstruction, OCR cache
+content.js        Page text (block-level translation), image overlays (layout, incremental scroll), snip, result card
+popup.html/css/js Toolbar popup
+langs.js          Shared language table (Google code ↔ name ↔ Tesseract code) and default settings
+lib/              tesseract.js + WASM core + bundled English model
+docs/             Screenshots and store listing draft
+scripts/          build-zip.mjs (release package)
+tests/            Developer-only test harnesses
+```
+
+Message flow for an image: `content.js` captures the visible tab, sends a native-resolution grayscale crop to `background.js`, which passes it to `offscreen.js`. Paragraphs come back with their segments and line pitch. Those go to the translator in `html` mode, and `content.js` lays the translations out. Each layout box stays inside its own column, never runs into the next paragraph, and the whole page shares one body font size.
+
+## Limits
+
+* Chrome doesn't allow extensions on `chrome://` pages, the Chrome Web Store, or its built-in PDF viewer. For PDFs, use area select (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>), which reads pixels.
+* Local `file://` pages need **Allow access to file URLs**, and Incognito windows need **Allow in Incognito**, both on the extension's details page.
+* On ChromeOS the area-select shortcut is <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (Alt+Shift+S opens the system tray there).
+* Images inside iframes are not read automatically; use area select for those.
+* OCR reads pixels, so stylised, tiny, rotated or very low-contrast text can be missed.
+* Very long translations in a small space are shrunk (to about 62% of the body size) and finally cut with "…". Hover to see the original.
+* WebGL canvases that can't be read back are only re-read when they move or on navigation.
+
+## Privacy
+
+* Text you translate is sent to Google's translation service, or to Google Cloud if you add your own key.
+* **Screenshots never leave your computer.** OCR runs locally.
+* English OCR is bundled. Other OCR languages are downloaded once from the jsDelivr CDN (a public model file, no page content) and cached in the browser.
+* Settings (including your API key, if you entered one) and the translation cache are stored in `chrome.storage.local` on this computer. Turn off **Remember translations** to keep nothing on disk.
+* The OCR language remembered per site is kept in memory only and is gone when the browser closes.
+* No analytics, no telemetry, no accounts.
+
+Full details: [PRIVACY.md](PRIVACY.md).
+
+## Troubleshooting
+
+* **Nothing happens.** Reload the tab. If that doesn't help, press the reload arrow on ScreenText Translate at `chrome://extensions`, then reload the tab.
+* **"Translation service answered 429".** Google is throttling you. Wait a minute or add an API key under Advanced.
+* **Logs.** `chrome://extensions` → ScreenText Translate → *service worker* (translation), or *Inspect views: offscreen.html* (OCR).
+
+## Build from source
+
+There is no build step: the repository folder is the extension (see **Install** above). To make a clean package for the Chrome Web Store or Edge Add-ons you need Node.js 18 or later:
+
+```bash
+npm run check    # syntax-check every top-level .js file
+npm run build    # writes dist/screentext-translate-<version>.zip
+```
+
+The zip contains only the runtime files (manifest, scripts, popup, icons, `lib/`, licences). It leaves out `tests/`, `docs/`, `scripts/` and `.github/`. The script has no dependencies.
+
+## Project status
+
+Version 1.1.0 is the current manifest version; 1.2.0 is in development (see [CHANGELOG.md](CHANGELOG.md)). Install it unpacked as described above; a draft store listing is in [docs/STORE_LISTING.md](docs/STORE_LISTING.md). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative.
+
+## Contributing
+
+Bug reports, language additions and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first (dev setup, code style, tests, how to add a language) and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 ScreenText Translate contributors.
+
+## Third-party
+
+tesseract.js and tesseract.js-core (Apache-2.0), @tesseract.js-data language models (Apache-2.0, tessdata_best). Licences are in `lib/`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

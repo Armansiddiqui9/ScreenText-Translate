@@ -1,0 +1,66 @@
+{
+ "id": "vague_list",
+ "desc": "lowercase shopping list with \"- \" markers, ragged short lines, no punctuation (each line is one item)",
+ "lang": "spa",
+ "size": [
+  700,
+  640
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "body",
+   "text": "- leche entera"
+  },
+  {
+   "role": "body",
+   "text": "- huevos grandes"
+  },
+  {
+   "role": "body",
+   "text": "- pan integral"
+  },
+  {
+   "role": "body",
+   "text": "- manzanas rojas"
+  },
+  {
+   "role": "body",
+   "text": "- arroz"
+  },
+  {
+   "role": "body",
+   "text": "- detergente para la ropa"
+  },
+  {
+   "role": "body",
+   "text": "- tomates"
+  },
+  {
+   "role": "body",
+   "text": "- queso fresco"
+  },
+  {
+   "role": "body",
+   "text": "- café molido"
+  },
+  {
+   "role": "body",
+   "text": "- papel higiénico"
+  },
+  {
+   "role": "body",
+   "text": "- aceite de oliva"
+  },
+  {
+   "role": "body",
+   "text": "- yogures naturales"
+  }
+ ]
+}

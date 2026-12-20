@@ -1,0 +1,30 @@
+{
+ "id": "lang_en",
+ "desc": "en prose page: heading + 2 paragraphs",
+ "lang": "eng",
+ "size": [
+  900,
+  760
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "heading",
+   "text": "The Old Lighthouse"
+  },
+  {
+   "role": "body",
+   "text": "For almost forty years the lighthouse at the end of the bay had stood empty, its white paint peeling in long strips and its great lamp covered with a canvas that the wind had torn to ribbons. The villagers avoided it, not out of superstition exactly, but because nobody could remember anymore why they had stopped going there."
+  },
+  {
+   "role": "body",
+   "text": "When Helen inherited the keeper's cottage from an aunt she had never met, she expected a few damp rooms and a pile of unpaid bills. Instead she found a table laid for two, a kettle still warm on the stove, and a logbook whose last entry was dated this very morning."
+  }
+ ]
+}

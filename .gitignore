@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.zip
+*.crx
+*.pem
+
+# Test output (tests/ocr, tests/overlay, tests/portability)
+tests/**/node_modules/
+tests/**/out/
+tests/**/output/
+tests/**/results/
+tests/**/artifacts/
+tests/**/screenshots/
+tests/**/coverage/
+tests/**/.cache/
+tests/**/*.log
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json

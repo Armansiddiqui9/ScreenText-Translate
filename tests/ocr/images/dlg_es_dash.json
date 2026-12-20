@@ -1,0 +1,103 @@
+{
+ "id": "dlg_es_dash",
+ "desc": "Spanish dialogue, em-dash turns, no paragraph gaps, first-line indent, justified",
+ "lang": "spa",
+ "size": [
+  1000,
+  940
+ ],
+ "maxChars": 0,
+ "effects": {
+  "blur": 0.6,
+  "noise": 6,
+  "jpeg": 0.84
+ },
+ "note": "",
+ "truth": [
+  {
+   "role": "body",
+   "text": "Lucía encontró a Mateo en el establo, afilando una guadaña con movimientos lentos y precisos.",
+   "dialog": false
+  },
+  {
+   "role": "body",
+   "text": "—¿Qué haces aquí tan tarde? —preguntó él sin levantar la vista.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Buscarte.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—¿Para qué?",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Para que me digas la verdad sobre el puente.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "Mateo dejó la piedra sobre el banco y se limpió las manos en el delantal. Tardó tanto en contestar que Lucía creyó que no lo haría.",
+   "dialog": false
+  },
+  {
+   "role": "body",
+   "text": "—No hay nada que decir —murmuró al fin.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Mientes. Mi abuelo lo escribió todo en ese cuaderno.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Si te lo cuento —dijo él, bajando la voz— ya no podrás irte nunca.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Nunca he pensado en irme.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Sí.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—¿Sí qué?",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Sí que has pensado en irte. Todos lo pensamos.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "Afuera empezó a ladrar un perro y luego otro. Mateo se asomó por la rendija de la puerta y volvió a cerrarla con cuidado.",
+   "dialog": false
+  },
+  {
+   "role": "body",
+   "text": "—Mañana, al amanecer —susurró—. Ven sola.",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—¿Y si no voy?",
+   "dialog": true
+  },
+  {
+   "role": "body",
+   "text": "—Entonces te enterarás de la peor manera.",
+   "dialog": true
+  }
+ ]
+}
