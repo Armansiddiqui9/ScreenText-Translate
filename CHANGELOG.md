@@ -48,10 +48,25 @@ All notable changes to this project are documented here. The format is based on
   image content.
 - Up to 6 translation requests run at once; text on screen goes first and identical
   requests are merged.
-- Redesigned popup and result card, with light and dark themes.
+- Redesigned popup, result card, read-aloud player and area-select overlay in the same dark
+  look as the homepage (near-black surfaces, one mint accent, pixel-notched corners). The
+  popup bundles its fonts (Hanken Grotesk, Newsreader, IBM Plex Mono) in `fonts/`. The light
+  theme is gone: the UI is dark only.
+- The popup's Settings are shorter: the voice options moved into their own **Read aloud** fold.
+- The status line in the popup fades in when it changes.
 - Added project documentation for open-source release: MIT licence, third-party notices,
   contributing guide, code of conduct, security and privacy policies, store listing draft,
   issue and pull request templates, a CI check and a zero-dependency zip build script.
+
+### Fixed
+- The busy indicator on the popup's main button was drawn wrongly because two styles shared
+  one class name.
+- Closing the result card while a translation was still running let it pop back up when the
+  answer arrived. Closing the card, or starting something else, now cancels the pending result.
+- A selection translation that came back incomplete no longer breaks the card, and the error
+  now says what to try.
+- The read-aloud player no longer flashes "Paused" before the voice has started.
+- The language list's search icon was hidden behind the search box.
 
 ## [1.1.0]
 

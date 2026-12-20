@@ -5,8 +5,10 @@ Translate **everything you can see**: page text, and the text *inside* images, s
 <p align="center">
   <img src="docs/screenshots/popup.png" width="300" alt="The ScreenText Translate popup">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/card.png" width="420" alt="A translation result card">
+  <img src="docs/screenshots/card.png" width="520" alt="A translation result card over a Spanish page">
 </p>
+
+The popup, the result card and the read-aloud player share one dark look with the [homepage](site/): near-black surfaces, a single mint accent and pixel-notched corners.
 
 ---
 
@@ -43,19 +45,25 @@ The extension uses Google's free web translation endpoint. It doesn't send text 
 
 ## Install (2 minutes)
 
-Free and open source (MIT). No store, no fees.
+Free and open source (MIT). There is no store, no account and no fee: you download a zip and load it into your browser once.
 
-1. Download the latest `screentext-translate-v<version>.zip` from [Releases](https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest).
-2. **Unzip it** to a folder you will keep (Chrome loads the extension from that folder, so don't delete or move it later).
-3. Open **`chrome://extensions`** in Chrome, Edge (`edge://extensions`), Brave (`brave://extensions`) or another Chromium browser (version 116 or later).
-4. Turn on **Developer mode** (top right).
+**Works in** Chrome, Microsoft Edge, Brave and other Chromium browsers, version 116 or later.
+
+1. **Download.** Open [Releases](https://github.com/Armansiddiqui9/ScreenText-Translate/releases/latest) and download `screentext-translate-v<version>.zip` from **Assets**. (Not "Source code".)
+2. **Unzip it to a folder you will keep**, for example `Documents\Extensions\ScreenText-Translate`. Chrome reads the extension from that folder every time it starts, so don't delete or move it afterwards. On Windows use right-click, **Extract All...**; don't load from inside the zip.
+3. **Open the extensions page:** `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
+4. **Turn on Developer mode** (top right; in Edge it is in the left sidebar).
 5. Click **Load unpacked** and choose the folder that directly contains `manifest.json`.
-6. Pin the extension (puzzle icon, then the pin) so the popup is one click away.
-7. Reload any tabs that were already open. Clicking the popup also injects the extension into the current tab.
+6. **Pin it:** puzzle-piece icon, then the pin next to ScreenText Translate.
+7. Reload tabs that were already open. Clicking the popup also switches the extension on for the current tab.
 
-**Or clone the repo:** `git clone https://github.com/Armansiddiqui9/ScreenText-Translate.git`, then do steps 3 to 7 and choose the cloned folder (the one with `manifest.json`).
+Chrome shows a "Disable developer mode extensions" notice at start-up for extensions loaded this way. That is normal; dismiss it, don't click Disable.
 
-Step-by-step help, updating, uninstalling and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+**Updating.** Unpacked extensions don't update themselves. Download the new zip, copy its contents over the same folder, then press the reload arrow on the extension's card and reload your tabs. Your settings are kept.
+
+**No release yet, or you want the newest code?** Clone the repo (`git clone https://github.com/Armansiddiqui9/ScreenText-Translate.git`) and load the cloned folder in step 5. Or build the zip yourself, see [Build from source](#build-from-source).
+
+Step-by-step help with screenshots of every step, updating, uninstalling and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Quick start
 
@@ -90,7 +98,7 @@ Change the shortcuts at `chrome://extensions/shortcuts`.
 * **Keep going across pages.** Translation stays on as you follow links in the tab.
 * **Remember translations.** Keeps a translation cache on this computer so pages you revisit load instantly. Turning it off deletes the cache.
 * **Image text language.** Leave it on *Auto*, or pick the language if a picture is in a different language than its page. English OCR is bundled; other languages download once on first use.
-* **Voice.** The voice used for your target language (*Automatic* picks the most natural one installed), a **Preview** button, the reading **Speed**, and **Offline voices only** if you never want text sent to an online voice.
+* **Read aloud** (its own fold inside Settings). **Voice engine** (browser voices or the optional neural voice), the voice used for your target language (*Automatic* picks the most natural one installed), a **Preview** button, the reading **Speed**, and **Offline voices only** if you never want text sent to an online voice.
 * **Advanced → API key.** Optional. You can paste a Google Cloud Translation key if the free endpoint starts throttling you (HTTP 429).
 
 ---
@@ -107,7 +115,7 @@ The voices are the ones your browser already has; the extension adds no voice fi
 * **Right voice per block.** Each block of text is read with a voice for its own language, so a translated page is read in your language and a foreign quote in its own.
 * **Left out of the reading:** hidden and off-screen text, menus and buttons, code blocks, and everything behind an open dialog.
 
-* **Neural voice (optional, English).** Popup → Settings → **Voice engine** → *Neural voice*. It downloads an open AI voice model once (about 326 MB, kept in the browser) and runs it on your graphics card through WebGPU: no account, no API key, and what you read never leaves the computer. Sentences are made ahead of the voice, so reading is gapless; pause and resume continue at the exact moment; tone follows the punctuation of the text, in a measured way that suits books. It needs a computer with WebGPU (most computers from the last few years); without one, or for other languages, the best browser voice is used automatically. **Remove** deletes the model.
+* **Neural voice (optional, English).** Popup → Settings → **Read aloud** → **Voice engine** → *Neural voice*. It downloads an open AI voice model once (about 326 MB, kept in the browser) and runs it on your graphics card through WebGPU: no account, no API key, and what you read never leaves the computer. Sentences are made ahead of the voice, so reading is gapless; pause and resume continue at the exact moment; tone follows the punctuation of the text, in a measured way that suits books. It needs a computer with WebGPU (most computers from the last few years); without one, or for other languages, the best browser voice is used automatically. **Remove** deletes the model.
 * **Pictures too.** On a page translated by OCR (a book scan, a screenshot), the translated labels are what is read, in book order (left page, then right page; running heads and page numbers skipped), and the highlight sits on the label being read.
 
 First use: Chrome only lets a page speak after you have clicked somewhere on it. If you start reading with the shortcut on a page you have not clicked, the player says so; one click on **play** starts it, and it works by shortcut after that.
@@ -120,11 +128,13 @@ background.js     Service worker: translation engine (context packing, cache, re
 tts-offscreen.mjs Neural voice engine (Kokoro on WebGPU) in the offscreen page; lib/tts/ holds its runtime
 offscreen.js      Offscreen document: Tesseract worker pool, tiling, paragraph reconstruction, OCR cache
 content.js        Page text (block-level translation), image overlays (layout, incremental scroll), snip, result card
-popup.html/css/js Toolbar popup
+popup.html/css/js Toolbar popup (same dark look as the homepage)
+fonts/            Hanken Grotesk, Newsreader and IBM Plex Mono (Latin WOFF2) used by the popup
+site/             The homepage (GitHub Pages); not part of the extension zip
 langs.js          Shared language table (Google code ↔ name ↔ Tesseract code) and default settings
 speech.js         Read-aloud engine: voice ranking, text clean-up, sentence chunking, pause/resume, Chrome speech workarounds
 lib/              tesseract.js + WASM core + bundled English model
-docs/             Screenshots and store listing draft
+docs/             Install guide, screenshots and store listing draft
 scripts/          build-zip.mjs (release package)
 tests/            Developer-only test harnesses
 ```
@@ -170,6 +180,19 @@ npm run build    # writes dist/screentext-translate-v<version>.zip, the same fil
 
 `npm run build` also fails if `package.json` and `manifest.json` versions differ or a referenced file is missing. The zip contains only the runtime files (manifest, scripts, popup, icons, `lib/`, licences). It leaves out `tests/`, `docs/`, `scripts/` and `.github/`. The script has no dependencies.
 
+### Publishing a release (maintainers)
+
+The **Releases** page fills itself when you push a version tag; the [Release workflow](.github/workflows/release.yml) builds the zip and attaches it.
+
+1. Make sure the version is the same in `manifest.json` and `package.json`, and that the top section of `CHANGELOG.md` has that version and today's date (change "Unreleased").
+2. `npm test && npm run build` locally.
+3. Merge to `master`, then tag and push: `git tag v1.2.0 && git push origin v1.2.0`.
+4. Watch the **Actions** tab. When it is green, `screentext-translate-v1.2.0.zip` is on the [Releases](../../releases) page with install steps and the changelog as notes.
+
+If a release run fails, fix the cause and re-run it from **Actions → Release → Run workflow** with the same tag. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing-maintainers).
+
+The homepage in `site/` is deployed by the **Deploy homepage** workflow. One-time setup: repository **Settings → Pages → Source = GitHub Actions**.
+
 ## Project status
 
 The current version is in `manifest.json`; see [CHANGELOG.md](CHANGELOG.md) for what changed. Releases are distributed as a zip on [GitHub Releases](../../releases), free, with no store account or fee; unzip it and load it unpacked as described above. Publishing to a browser store is optional and not planned (a draft listing is kept in [docs/STORE_LISTING.md](docs/STORE_LISTING.md) in case that changes). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative.
@@ -184,4 +207,4 @@ Bug reports, language additions and pull requests are welcome. Read [CONTRIBUTIN
 
 ## Third-party
 
-tesseract.js and tesseract.js-core (Apache-2.0), @tesseract.js-data language models (Apache-2.0, tessdata_best). Licences are in `lib/`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+tesseract.js and tesseract.js-core (Apache-2.0), @tesseract.js-data language models (Apache-2.0, tessdata_best). Hanken Grotesk, Newsreader and IBM Plex Mono (SIL Open Font License 1.1) in `fonts/`. Licences are in `lib/`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
