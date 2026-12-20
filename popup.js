@@ -10,7 +10,7 @@ let warmUntil = 0;           // after starting/changing languages, show "reading
 let reloadingUntil = 0;
 let actionError = '';        // an action (like Select area) that the background could not carry out
 let fixAction = null;
-let shortcuts = { 'toggle-page': 'Alt+T', 'snip-area': 'Alt+Shift+S' };
+let shortcuts = { 'toggle-page': 'Alt+T', 'snip-area': 'Alt+Shift+S', 'read-aloud': 'Alt+R' };
 let polling = false;
 
 const save = () => { try { return chrome.storage.local.set({ settings }); } catch (e) { return null; } };
@@ -66,6 +66,7 @@ function noteTarget(code) {
 function languagesChanged() {
   save();
   renderLangs();
+  renderVoices(); // the voices on offer are the ones that speak the new target language
   if (status && status.active) warmUntil = Date.now() + 4000; // the page restarts itself with the new pair
   render();
   setTimeout(refresh, 500);
@@ -337,11 +338,18 @@ function render() {
   t.setAttribute('aria-busy', v.busy ? 'true' : 'false');
 
   $('snip').disabled = !supported;
+  $('read').disabled = !supported || !STT.speech.supported();
+  $('read').title = STT.speech.supported() ? 'Reads the selected text, or the text on the screen. Press again to pause or resume.' : 'This browser has no speech voices.';
   const rescan = $('rescan');
   rescan.disabled = !supported || !active;
   rescan.title = supported && !active ? 'Turn translation on first' : '';
 
-  if (v.text !== shown.text) { $('status').textContent = v.text; shown.text = v.text; }
+  if (v.text !== shown.text) {
+    const p = $('status');
+    p.textContent = v.text;
+    if (shown.text !== null) { p.classList.remove('fresh'); void p.offsetWidth; p.classList.add('fresh'); } // a quiet fade when the words change, none on first paint
+    shown.text = v.text;
+  }
   if (v.tone !== shown.tone) {
     $('statusBox').dataset.tone = v.tone;
     $('statusIcon').innerHTML = ICONS[v.tone] || ICONS.idle;
@@ -377,9 +385,171 @@ async function act(action) {
   if (action === 'stop') { status = { ...(status || {}), active: false, busy: '', lastError: '' }; warmUntil = 0; }
   if (!ok && action === 'snip') actionError = "I couldn't start the area picker on this page. Reloading the tab usually fixes it.";
   if (!ok && action === 'rescan') actionError = "I couldn't scan this page. Reloading the tab usually fixes it.";
+  if (!ok && action === 'read') actionError = "I couldn't start reading on this page. Reloading the tab usually fixes it.";
   render();
   setTimeout(refresh, 350);
   return ok;
+}
+
+/* ───────────── neural voice (local AI voice, English) ───────────── */
+let neural = { state: 'none', cached: false, gpu: null, progress: 0, error: '', mb: 326 };
+let neuralTimer = null, neuralCtx = null;
+const hasGpu = async () => { try { return !!(navigator.gpu && (await navigator.gpu.requestAdapter())); } catch (e) { return false; } };
+
+async function pollNeural() {
+  try { const r = await send({ type: 'tts-status' }); if (r && r.ok) neural = { ...neural, ...r }; } catch (e) { /* engine not reachable yet */ }
+  if (neural.state === 'ready' && settings.engine !== 'neural' && neuralWanted) { settings.engine = 'neural'; save(); neuralWanted = false; }
+  renderNeural();
+  clearTimeout(neuralTimer);
+  if (neural.state === 'loading') neuralTimer = setTimeout(pollNeural, 1000);
+}
+let neuralWanted = false; // the user picked "Neural": switch it on as soon as the model is ready
+
+function renderNeural() {
+  const sel = $('engine'), box = $('neuralBox'), help = $('engineHelp');
+  const usable = neural.cached || neural.state === 'ready';
+  const wantsNeural = settings.engine === 'neural' || neuralWanted;
+  $('engineBox').hidden = !STT.speech.supported();
+  sel.value = wantsNeural ? 'neural' : 'browser';
+  sel.querySelector('option[value=neural]').disabled = neural.gpu === false;
+  box.hidden = !wantsNeural || neural.gpu === false;
+  const loading = neural.state === 'loading';
+  $('neuralBarBox').hidden = !loading;
+  $('neuralBar').style.width = (neural.progress || 0) + '%';
+  $('neuralBarBox').setAttribute('aria-valuenow', String(neural.progress || 0));
+  const get = $('neuralGet'), drop = $('neuralDrop');
+  get.hidden = usable && !loading && neural.state !== 'error';
+  get.disabled = loading;
+  get.textContent = loading ? (neural.progress < 99 ? `Downloading… ${neural.progress}%` : 'Starting…') : neural.state === 'error' ? 'Try again' : `Download voice model (${neural.mb} MB, once)`;
+  drop.hidden = !usable || loading;
+  $('neuralVoice').value = settings.neuralVoice || 'af_heart';
+  $('neuralVoice').disabled = $('neuralTest').disabled = !usable;
+  if (neural.gpu === false) help.textContent = 'The neural voice needs WebGPU graphics, which this browser or computer does not offer. Browser voices still work.';
+  else if (neural.state === 'error') help.textContent = neural.error || 'The neural voice could not start.';
+  else if (wantsNeural && !usable) help.textContent = `A realistic AI voice that runs on your own graphics card. It downloads a ${neural.mb} MB model once; nothing you read is sent anywhere. English only: other languages use browser voices.`;
+  else if (wantsNeural) help.textContent = 'Active for English. Other languages use browser voices. The first sentence takes a few seconds to start.';
+  else help.textContent = usable ? 'Switch to the neural voice for a more human, expressive reading (English).' : 'Optional: a realistic AI voice that runs on your own graphics card (English).';
+}
+
+function bindNeural() {
+  const sel = $('engine');
+  hasGpu().then((g) => { neural.gpu = g; renderNeural(); });
+  sel.onchange = () => {
+    stopPreview();
+    if (sel.value === 'browser') { neuralWanted = false; settings.engine = 'browser'; save(); renderNeural(); return; }
+    neuralWanted = true;
+    pollNeural().then(() => { if (neural.cached || neural.state === 'ready') { settings.engine = 'neural'; save(); neuralWanted = false; renderNeural(); } });
+    renderNeural();
+  };
+  $('neuralGet').onclick = async () => { neural.state = 'loading'; neural.progress = 0; neural.error = ''; renderNeural(); try { await send({ type: 'tts-load' }); } catch (e) { /* shown by the next poll */ } pollNeural(); };
+  $('neuralDrop').onclick = async () => {
+    stopPreview();
+    try { await send({ type: 'tts-remove' }); } catch (e) { /* ignore */ }
+    neural = { ...neural, state: 'none', cached: false, progress: 0, error: '' };
+    neuralWanted = false; settings.engine = 'browser'; save(); renderNeural();
+  };
+  $('neuralVoice').onchange = (e) => { settings.neuralVoice = e.target.value; save(); previewNeural(); };
+  $('neuralTest').onclick = () => (previewing ? stopPreview() : previewNeural());
+  if (settings.engine === 'neural') pollNeural(); else renderNeural();
+}
+
+async function previewNeural() {
+  stopPreview();
+  previewing = true;
+  $('neuralTest').textContent = 'Stop';
+  const done = () => { previewing = false; $('neuralTest').textContent = 'Preview'; };
+  try {
+    if (!neuralCtx || neuralCtx.state === 'closed') neuralCtx = new AudioContext({ sampleRate: 24000 });
+    await neuralCtx.resume();
+    const r = await send({ type: 'tts-synth', text: STT.speech.sample('en'), voice: settings.neuralVoice || 'af_heart', speed: Math.min(2, Math.max(0.5, Number(settings.voiceRate) || 1)) });
+    if (!previewing) return;
+    if (!r || !r.ok) throw new Error((r && r.error) || 'no answer');
+    const bin = atob(r.pcm), n = bin.length >> 1, f = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; f[i] = v / 32768; }
+    const b = neuralCtx.createBuffer(1, n, r.sr || 24000); b.copyToChannel(f, 0);
+    const s = neuralCtx.createBufferSource(); s.buffer = b; s.connect(neuralCtx.destination); s.onended = done; s.start();
+    neuralPreviewSrc = s;
+  } catch (e) { done(); $('engineHelp').textContent = 'Preview failed: ' + String((e && e.message) || e); }
+}
+let neuralPreviewSrc = null;
+
+/* ───────────── voice (read aloud) ───────────── */
+let voiceList = [];     // voices that can speak the target language, best first
+let previewing = false;
+const targetCode = () => STT.norm(settings.target) || 'en';
+const rateLabel = (v) => `${+Number(v).toFixed(2)}×`;
+const NATURAL = /natural|neural|premium|enhanced|^google/i;
+
+function stopPreview() {
+  try { speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+  if (neuralPreviewSrc) { try { neuralPreviewSrc.onended = null; neuralPreviewSrc.stop(); } catch (e) { /* ended */ } neuralPreviewSrc = null; }
+  previewing = false;
+  $('voiceTest').textContent = 'Preview';
+  $('neuralTest').textContent = 'Preview';
+}
+function preview() {
+  if (previewing) return stopPreview();
+  const code = targetCode();
+  const pick = voiceList.find((v) => v.voiceURI === $('voice').value) || voiceList[0];
+  const u = new SpeechSynthesisUtterance(STT.speech.sample(code));
+  u.lang = pick ? pick.lang : code;
+  if (pick) u.voice = pick;
+  u.rate = Math.min(2, Math.max(0.5, Number(settings.voiceRate) || 1));
+  u.onend = u.onerror = () => { previewing = false; $('voiceTest').textContent = 'Preview'; };
+  try { speechSynthesis.cancel(); } catch (e) { /* none */ }
+  previewing = true;
+  $('voiceTest').textContent = 'Stop';
+  setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) { stopPreview(); } }, 60); // a speak() right after cancel() can be dropped
+}
+
+async function renderVoices() {
+  const box = $('voiceBox'), sel = $('voice'), help = $('voiceHelp'), test = $('voiceTest');
+  const ok = STT.speech.supported();
+  box.hidden = $('offlineVoices').closest('.row').hidden = $('readBox').hidden = !ok;
+  if (!ok) return;
+  const code = targetCode();
+  $('voiceLabel').textContent = `Voice for ${nameOf(code)}`;
+  const all = await STT.speech.loadVoices(speechSynthesis);
+  if (code !== targetCode()) return; // the language changed while the list was loading
+  voiceList = STT.speech.rankVoices(all, code, { offlineOnly: !!settings.offlineVoices });
+  sel.textContent = '';
+  if (!voiceList.length) {
+    const o = document.createElement('option'); o.textContent = `No ${nameOf(code)} voice installed`; sel.appendChild(o);
+    sel.disabled = test.disabled = true;
+    help.textContent = settings.offlineVoices && all.some((v) => STT.speech.langMatch(v.lang, STT.speech.voiceLangs(code)))
+      ? 'Only online voices exist for this language. Turn off “Offline voices only” to use them.'
+      : `This computer has no ${nameOf(code)} voice, so reading would sound wrong. Add one in your system's speech settings (Windows: Settings, Time & language, Speech), then reopen this popup.`;
+    return;
+  }
+  sel.disabled = test.disabled = false;
+  const auto = document.createElement('option'); auto.value = ''; auto.textContent = `Automatic: ${STT.speech.voiceLabel(voiceList[0])}`; sel.appendChild(auto);
+  for (const v of voiceList) { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = STT.speech.voiceLabel(v); sel.appendChild(o); }
+  const saved = (settings.voices || {})[code] || (settings.voices || {})[code.split('-')[0]] || '';
+  sel.value = voiceList.some((v) => v.voiceURI === saved) ? saved : '';
+  help.textContent = NATURAL.test(voiceList[0].name || '') ? 'Automatic picks the most natural voice installed.' : 'Automatic picks the best voice installed. Microsoft Edge also includes very natural “Natural” voices.';
+}
+
+function bindVoice() {
+  const rate = $('voiceRate');
+  rate.value = settings.voiceRate || 1;
+  $('rateOut').textContent = rateLabel(rate.value);
+  rate.oninput = () => { settings.voiceRate = +rate.value; $('rateOut').textContent = rateLabel(rate.value); };
+  rate.onchange = () => save();
+  $('voice').onchange = (e) => {
+    const code = targetCode();
+    const next = { ...(settings.voices || {}) };
+    if (e.target.value) next[code] = e.target.value; else delete next[code];
+    settings.voices = next;
+    save();
+    preview(); // hear it at once
+  };
+  $('voiceTest').onclick = preview;
+  const off = $('offlineVoices');
+  off.checked = !!settings.offlineVoices;
+  off.onchange = (e) => { settings.offlineVoices = e.target.checked; save(); stopPreview(); renderVoices(); };
+  window.addEventListener('pagehide', stopPreview);
+  try { speechSynthesis.addEventListener('voiceschanged', () => { if (!previewing) renderVoices(); }); } catch (e) { /* no speech */ } // Chrome's list grows after start-up
+  renderVoices();
 }
 
 /* ───────────── settings fields ───────────── */
@@ -393,6 +563,8 @@ function bindSettings() {
       if (k === 'pageText' || k === 'imageOcr') { if (status && status.active) warmUntil = Date.now() + 3000; render(); }
     };
   }
+  bindVoice();
+  bindNeural();
   const opts = [['auto', 'Auto (match the page)'], ...STT.ocrOptions().sort((a, b) => a[1].localeCompare(b[1]))];
   const sel = $('ocrLang');
   sel.textContent = '';
@@ -438,6 +610,7 @@ function wire() {
 
   $('toggle').onclick = () => act(status && status.active ? 'stop' : 'start');
   $('snip').onclick = async () => { if (await act('snip')) window.close(); };
+  $('read').onclick = async () => { stopPreview(); if (await act('read')) window.close(); };
   $('rescan').onclick = () => { warmUntil = Date.now() + 2500; shown.text = null; $('status').textContent = 'Scanning the visible part of the page…'; $('statusBox').dataset.tone = 'busy'; shown.tone = 'busy'; act('rescan'); };
   $('fix').onclick = () => { if (fixAction) fixAction(); };
   $('shortcuts').onclick = () => { try { chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }); } catch (e) { /* ignore */ } };

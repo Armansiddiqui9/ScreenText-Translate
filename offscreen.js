@@ -1102,7 +1102,7 @@ let lastActivity = Date.now();
 chrome.runtime.onMessage.addListener((m) => { if (m && m.target === 'offscreen') lastActivity = Date.now(); }); // returns nothing: never answers
 setInterval(() => {
   for (const [k, p] of [...pools]) if (!p.busy && Date.now() - p.last > IDLE_MS) killPool(k);
-  if (!pools.size && !active && !waitingJobs.length && !langPending && Date.now() - lastActivity > CLOSE_MS) {
+  if (!pools.size && !active && !waitingJobs.length && !langPending && Date.now() - lastActivity > CLOSE_MS && !(globalThis.sttTtsBusy && globalThis.sttTtsBusy())) {
     chrome.runtime.sendMessage({ target: 'background', type: 'offscreen-idle' }).catch(() => {});
   }
 }, 60000);

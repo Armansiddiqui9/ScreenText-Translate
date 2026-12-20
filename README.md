@@ -63,7 +63,8 @@ Step-by-step help, updating, uninstalling and troubleshooting: [docs/INSTALL.md]
 2. Click the ScreenText Translate icon and choose your language, then press **Translate this page** (or press <kbd>Alt</kbd>+<kbd>T</kbd>).
 3. Text on the page is translated in place. Text inside images, scans and canvases is read by the built-in OCR and translated too, so give it a moment the first time.
 4. Need just one spot, such as a video frame, a PDF or a photo? Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and drag a box over it. A result card appears with **Original**, **Listen** and **Copy**.
-5. Press <kbd>Alt</kbd>+<kbd>T</kbd> again to go back to the original page.
+5. Want it read to you? Press <kbd>Alt</kbd>+<kbd>R</kbd>. It reads the selected text, or the text on the screen, in a natural voice. Press it again to pause or resume.
+6. Press <kbd>Alt</kbd>+<kbd>T</kbd> again to go back to the original page.
 
 ## Use
 
@@ -74,7 +75,8 @@ Step-by-step help, updating, uninstalling and troubleshooting: [docs/INSTALL.md]
 | Translate a selection | Select text → right-click → **Translate selected text** |
 | Translate one image | Right-click the image → **Translate text in this image** |
 | See the original | Hover a translated image label (it fades) or translated text (tooltip) |
-| Use the result card | After area select or a selection translate: **Original** shows the source text, **Listen** reads the translation aloud with your browser's speech voices, **Copy** copies it |
+| Read aloud | <kbd>Alt</kbd>+<kbd>R</kbd>, popup → **Read aloud**, or right-click → **Read aloud**. Reads the selection if there is one, otherwise the text on the screen from the top down. Press again to pause or resume |
+| Use the result card | After area select or a selection translate: **Original** shows the source text, **Listen** reads the translation aloud (pause, resume, restart, speed), **Copy** copies it |
 | Re-read images | Popup → **Rescan images** (useful for paused videos) |
 | Always translate a site | Popup → **Always translate example.com** |
 
@@ -88,19 +90,39 @@ Change the shortcuts at `chrome://extensions/shortcuts`.
 * **Keep going across pages.** Translation stays on as you follow links in the tab.
 * **Remember translations.** Keeps a translation cache on this computer so pages you revisit load instantly. Turning it off deletes the cache.
 * **Image text language.** Leave it on *Auto*, or pick the language if a picture is in a different language than its page. English OCR is bundled; other languages download once on first use.
+* **Voice.** The voice used for your target language (*Automatic* picks the most natural one installed), a **Preview** button, the reading **Speed**, and **Offline voices only** if you never want text sent to an online voice.
 * **Advanced → API key.** Optional. You can paste a Google Cloud Translation key if the free endpoint starts throttling you (HTTP 429).
 
 ---
+
+### Read aloud
+
+Two voice engines: **Browser voices** (default, instant) and an optional **Neural voice** that runs on your own graphics card (see below).
+
+The voices are the ones your browser already has; the extension adds no voice files and sends nothing anywhere for speech.
+
+* **Natural voice.** *Automatic* ranks every installed voice for the language: Microsoft's "Natural" voices (Edge) first, then Google's, then macOS Premium/Enhanced, then plain system voices; novelty and robotic ones last. Text is cleaned first (links, emoji, markdown, bullets, SHOUTED headings) and read one sentence at a time, with real pauses at sentence and paragraph ends, so it sounds like reading and not like a machine running on.
+* **Starts where it left off.** Pause and resume continue at the word (or the sentence, for voices that do not report words). Close the player, switch tabs or leave the page: the next **Read aloud** on that page continues from the sentence you stopped at, with a **From screen** button to start at the top of the screen instead. The result card remembers its place too.
+* **Follows along.** The sentence being read is highlighted and the page scrolls with it. Scroll by yourself and it stops following, with a button to jump back.
+* **Right voice per block.** Each block of text is read with a voice for its own language, so a translated page is read in your language and a foreign quote in its own.
+* **Left out of the reading:** hidden and off-screen text, menus and buttons, code blocks, and everything behind an open dialog.
+
+* **Neural voice (optional, English).** Popup → Settings → **Voice engine** → *Neural voice*. It downloads an open AI voice model once (about 326 MB, kept in the browser) and runs it on your graphics card through WebGPU: no account, no API key, and what you read never leaves the computer. Sentences are made ahead of the voice, so reading is gapless; pause and resume continue at the exact moment; tone follows the punctuation of the text, in a measured way that suits books. It needs a computer with WebGPU (most computers from the last few years); without one, or for other languages, the best browser voice is used automatically. **Remove** deletes the model.
+* **Pictures too.** On a page translated by OCR (a book scan, a screenshot), the translated labels are what is read, in book order (left page, then right page; running heads and page numbers skipped), and the highlight sits on the label being read.
+
+First use: Chrome only lets a page speak after you have clicked somewhere on it. If you start reading with the shortcut on a page you have not clicked, the player says so; one click on **play** starts it, and it works by shortcut after that.
 
 ## How it's built
 
 ```
 manifest.json     MV3 manifest, shortcuts, permissions
 background.js     Service worker: translation engine (context packing, cache, retries, priority), screenshots, routing
+tts-offscreen.mjs Neural voice engine (Kokoro on WebGPU) in the offscreen page; lib/tts/ holds its runtime
 offscreen.js      Offscreen document: Tesseract worker pool, tiling, paragraph reconstruction, OCR cache
 content.js        Page text (block-level translation), image overlays (layout, incremental scroll), snip, result card
 popup.html/css/js Toolbar popup
 langs.js          Shared language table (Google code ↔ name ↔ Tesseract code) and default settings
+speech.js         Read-aloud engine: voice ranking, text clean-up, sentence chunking, pause/resume, Chrome speech workarounds
 lib/              tesseract.js + WASM core + bundled English model
 docs/             Screenshots and store listing draft
 scripts/          build-zip.mjs (release package)
@@ -117,6 +139,7 @@ Message flow for an image: `content.js` captures the visible tab, sends a native
 * Images inside iframes are not read automatically; use area select for those.
 * OCR reads pixels, so stylised, tiny, rotated or very low-contrast text can be missed.
 * Very long translations in a small space are shrunk (to about 62% of the body size) and finally cut with "…". Hover to see the original.
+* Read aloud uses the voices installed in your browser and system. If none exists for a language, the player says so (add one in your system's speech settings). Text inside images is only read after it has been translated or selected; use area select first. Pages that keep their text inside iframes or closed shadow roots are not read automatically.
 * WebGL canvases that can't be read back are only re-read when they move or on navigation.
 
 ## Privacy

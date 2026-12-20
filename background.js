@@ -32,6 +32,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       chrome.contextMenus.create({ id: 'stt-selection', title: 'Translate selected text', contexts: ['selection'] }, made);
       chrome.contextMenus.create({ id: 'stt-image', title: 'Translate text in this image', contexts: ['image'] }, made);
       chrome.contextMenus.create({ id: 'stt-snip', title: 'Select an area to translate…', contexts: ['page', 'image', 'video'] }, made);
+      chrome.contextMenus.create({ id: 'stt-read', title: 'Read aloud', contexts: ['page', 'selection'] }, made);
     });
   } catch (e) { console.warn('context menus unavailable:', e && e.message); }
 });
@@ -39,7 +40,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 /* ───────────── talking to tabs ───────────── */
 async function injectInto(tabId) {
   try {
-    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['langs.js', 'content.js'] });
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['langs.js', 'speech.js', 'content.js'] });
   } catch (e) {
     const m = String((e && e.message) || e);
     if (/file:/i.test(m) || /file URLs?/i.test(m)) throw new Error('For local files, turn on "Allow access to file URLs" for this extension on the extensions page.');
@@ -77,6 +78,7 @@ async function tabAction(tabId, action) {
     return sendToTab(tabId, { type: action }); // every frame
   }
   if (action === 'snip') return sendToTab(tabId, { type: 'snip' }, { frameId: 0 });
+  if (action === 'read') return sendToTab(tabId, { type: 'read' }, { frameId: 0 }); // a selection if there is one, else the text on the screen; again = pause/resume
   if (action === 'rescan') return sendToTab(tabId, { type: 'rescan' }, { frameId: 0 });
 }
 
@@ -94,7 +96,9 @@ chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove('acti
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
   if (!tab || !tab.id) return;
-  try { await tabAction(tab.id, command === 'toggle-page' ? 'toggle' : 'snip'); } catch (e) { console.warn(e); }
+  const action = { 'toggle-page': 'toggle', 'snip-area': 'snip', 'read-aloud': 'read' }[command];
+  if (!action) return;
+  try { await tabAction(tab.id, action); } catch (e) { console.warn(e); }
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -102,6 +106,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     if (info.menuItemId === 'stt-page') await tabAction(tab.id, 'toggle');
     else if (info.menuItemId === 'stt-snip') await tabAction(tab.id, 'snip');
+    else if (info.menuItemId === 'stt-read') await sendToTab(tab.id, { type: 'read', text: info.selectionText || '' }, { frameId: 0 });
     else if (info.menuItemId === 'stt-selection') await sendToTab(tab.id, { type: 'selection', text: info.selectionText }, { frameId: 0 });
     else if (info.menuItemId === 'stt-image') await sendToTab(tab.id, { type: 'image-src', src: info.srcUrl }, { frameId: 0 });
   } catch (e) { console.warn(e); }
@@ -126,6 +131,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return { ok: true };
       case 'capture': return captureTab(sender.tab);
       case 'ocr': return ocr(msg);
+      case 'tts-status': case 'tts-load': case 'tts-synth': case 'tts-remove': return ttsCall(msg); // the neural voice lives in the offscreen page
       case 'fetch-image': return fetchImage(msg.url);
       case 'tab-action': await tabAction(msg.tabId, msg.action); return { ok: true };
       case 'tab-status': return { ok: true, status: await tabStatus(msg.tabId) };
@@ -298,6 +304,24 @@ async function ensureOffscreen() {
       .finally(() => { creatingOffscreen = null; });
   }
   await creatingOffscreen;
+}
+
+// The neural voice engine (tts-offscreen.js) shares the offscreen page with the OCR engine.
+async function ttsCall(msg) {
+  const keep = setInterval(() => { try { chrome.runtime.getPlatformInfo(() => void chrome.runtime.lastError); } catch (e) { /* ignore */ } }, 20000); // a long answer must not let Chrome stop this worker
+  try {
+    let last;
+    for (let i = 0; i < 3; i++) {
+      await ensureOffscreen();
+      try {
+        const r = await chrome.runtime.sendMessage({ ...msg, target: 'offscreen' });
+        if (r !== undefined) return r;
+        last = new Error('The voice engine did not answer.');
+      } catch (e) { last = e; }
+      await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+    }
+    return { ok: false, error: 'The voice engine could not be reached: ' + String((last && last.message) || last) };
+  } finally { clearInterval(keep); }
 }
 
 async function ocr(msg) {

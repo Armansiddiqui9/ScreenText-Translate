@@ -32,6 +32,7 @@
   function orphan() {
     if (orphaned) return;
     orphaned = true;
+    try { endRead(); closeCard(); } catch (e) { /* nothing left to stop */ } // the voice must not keep talking with nobody to stop it
     try { teardown(); } catch (e) { /* nothing left to clean */ }
   }
 
@@ -993,49 +994,70 @@
     .box.new{animation:bin .22s ease-out}
     .box:hover{opacity:.06}
     .box span{display:block;width:100%}
-    .pill{position:absolute;left:0;top:0;transform:translate(-100%,-100%);display:flex;align-items:center;gap:7px;padding:5px 11px 5px 8px;border-radius:999px;
-      background:rgba(21,27,38,.88);color:#fff;font:500 12px/1 ${FONT};box-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap}
-    .pill .spin{margin-right:0;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+    /* In-page UI uses the homepage's world: near-black cells, one mint accent, pixel-notched corners. Notched shapes are clipped, so
+       borders are drawn by an inset hairline (::after) and focus rings inside the control. System fonts only: nothing is loaded from the page's origin. */
+    .card,.player,.pill,.snip .hint{--bg:#060c0b;--cell:#0f1d1a;--cell2:#0b1613;--ink:#e9efe6;--muted:#9fb2aa;--line:rgba(233,239,230,.16);--accent:#4fd1a0;--accent-d:#7be0b9;--accent-ink:#04201a;--accent-soft:rgba(79,209,160,.15);--err:#ff9c88;--err-soft:rgba(255,156,136,.12);--focus:#9ad0f7;--n:4px;
+      --notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)));
+      --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;clip-path:var(--notch)}
+    .card::after,.player::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
+    .pill{position:absolute;left:0;top:0;transform:translate(-100%,-100%);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;--n:3px;
+      background:var(--cell);color:var(--ink);font:500 12px/1 var(--mono);letter-spacing:.02em;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;white-space:nowrap}
+    .pill .spin{margin-right:0}
     @keyframes bin{from{opacity:0}to{opacity:1}}
-    .snip{position:fixed;inset:0;background:rgba(21,27,38,.38);cursor:crosshair;pointer-events:auto;z-index:2;touch-action:none}
-    .snip .hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#151B26;color:#fff;font:500 13px/1.3 ${FONT};
-      padding:9px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
-    .snip .sel{position:fixed;border:2px solid #2740C9;background:rgba(255,221,74,.22);border-radius:3px}
-    /* result card: same warm-paper look as the popup, light + dark */
-    .card{--paper:#FFFCF6;--paper2:#F6F0E6;--ink:#2A251E;--muted:#6B6254;--line:#E3D9C7;--accent:#1D6A5B;--accent-soft:#DDEBE4;--err:#A5301F;--err-soft:#F8E3DC;--mark:#F2B84B;
-      position:fixed;width:380px;max-width:calc(100vw - 20px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;
-      box-shadow:0 1px 2px rgba(60,40,10,.10),0 12px 40px rgba(40,28,8,.22);font:14px/1.5 ${FONT};pointer-events:auto;z-index:3;overflow:hidden;
-      animation:cin .18s ease-out}
-    @media (prefers-color-scheme:dark){.card{--paper:#242019;--paper2:#1A1713;--ink:#F2EBDF;--muted:#ADA392;--line:#38312A;--accent:#6CCBB4;--accent-soft:#1F3A33;--err:#FF9C88;--err-soft:#3E211B;--mark:#E9B44C;
-      box-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.5)}}
-    @keyframes cin{from{opacity:0;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
-    .card .hd{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;cursor:grab;user-select:none;touch-action:none}
+    .snip{position:fixed;inset:0;background:rgba(6,12,11,.52);cursor:crosshair;pointer-events:auto;z-index:2;touch-action:none}
+    .snip .hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--cell);color:var(--ink);font:500 12.5px/1.3 var(--mono);
+      padding:9px 14px;box-shadow:inset 0 0 0 1px var(--accent);--n:3px}
+    .snip .sel{position:fixed;border:2px solid #4fd1a0;background:rgba(79,209,160,.16);box-shadow:0 0 0 1px rgba(6,12,11,.6)}
+    /* result card */
+    .card{position:fixed;width:380px;max-width:calc(100vw - 20px);background:var(--cell);color:var(--ink);font:14px/1.5 ${FONT};pointer-events:auto;z-index:3;overflow:hidden;--n:6px;
+      animation:cin .22s cubic-bezier(.16,1,.3,1)}
+    @keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .card .hd{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 16px;cursor:grab;user-select:none;touch-action:none}
     .card .hd:active{cursor:grabbing}
-    .card .pair{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .card .pair b{color:var(--ink);font-weight:650}
+    .card .pair{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:500 11px/1.2 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card .pair b{color:var(--ink);font-weight:500}
     .card .pair .ar{color:var(--accent)}
-    .card .x{all:unset;cursor:pointer;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--muted)}
-    .card .x:hover{background:var(--paper2);color:var(--ink)}
-    .card .bd{padding:2px 16px 12px;max-height:min(46vh,320px);overflow:auto;overscroll-behavior:contain}
-    .card .out{white-space:pre-wrap;user-select:text;font:17px/1.55 ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--ink)}
-    .card .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}
-    .card .sk{height:12px;border-radius:6px;margin:9px 0;background:linear-gradient(90deg,var(--paper2) 0%,var(--line) 50%,var(--paper2) 100%);background-size:200% 100%;animation:sh 1.2s ease-in-out infinite}
+    .card .x{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--muted);clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+    .card .x:hover{background:rgba(233,239,230,.09);color:var(--ink)}
+    .card .bd{padding:2px 16px 14px;max-height:min(46vh,320px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,239,230,.3) transparent}
+    .card .out{white-space:pre-wrap;user-select:text;font:18px/1.55 var(--serif);letter-spacing:-.005em;color:var(--ink)}
+    .card .status{display:flex;align-items:center;gap:8px;font:500 12.5px/1.4 var(--mono);color:var(--muted);margin-bottom:10px}
+    .card .sk{height:12px;margin:9px 0;background:linear-gradient(90deg,var(--cell2) 0%,rgba(233,239,230,.14) 50%,var(--cell2) 100%);background-size:200% 100%;animation:sh 1.3s ease-in-out infinite}
     @keyframes sh{from{background-position:100% 0}to{background-position:-100% 0}}
-    .card .errbox{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--err-soft);color:var(--err);font-size:13.5px}
+    .card .errbox{display:flex;gap:10px;padding:10px 12px;background:var(--err-soft);box-shadow:inset 0 0 0 1px var(--err);color:var(--err);font-size:13.5px}
     .card .errbox i{font-style:normal;font-weight:700}
-    .card .note{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--paper2);font-size:12.5px;color:var(--muted)}
-    .card .o{margin-top:12px;padding:10px 12px;border-left:3px solid var(--mark);background:var(--paper2);border-radius:0 8px 8px 0;white-space:pre-wrap;user-select:text;color:var(--muted);font-size:13.5px}
+    .card .note{margin-top:10px;padding:8px 10px;background:var(--cell2);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;color:var(--muted)}
+    .card .o{margin-top:12px;padding:10px 12px;box-shadow:inset 3px 0 0 var(--accent);background:var(--cell2);white-space:pre-wrap;user-select:text;color:var(--muted);font-size:13.5px}
     .card .ft{display:flex;align-items:center;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line)}
     .card .ft .sp{flex:1}
-    .card .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;font:600 12.5px/1 ${FONT};color:var(--ink)}
-    .card .btn:hover{background:var(--paper2)}
-    .card .btn.on{background:var(--accent-soft);color:var(--accent)}
-    .card .btn.pri{background:var(--accent);color:var(--paper)}
-    .card .btn.pri:hover{filter:brightness(1.08)}
-    .card .btn svg{width:15px;height:15px;flex:none}
-    .card .btn:focus-visible,.card .x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-    @media (prefers-reduced-motion:reduce){.card,.card .sk{animation:none}}
-    .spin{display:inline-block;width:12px;height:12px;border:2px solid #C9D1DE;border-top-color:#2740C9;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}
+    .card .btn,.player .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font:600 12.5px/1 ${FONT};color:var(--ink);white-space:nowrap;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));transition:background-color .15s,color .15s}
+    .card .btn:hover,.player .btn:hover{background:rgba(233,239,230,.09)}
+    .card .btn.on,.player .btn.on{background:var(--accent-soft);color:var(--accent-d)}
+    .card .btn.pri{background:var(--accent);color:var(--accent-ink)}
+    .card .btn.pri:hover{background:var(--accent-d)}
+    .card .btn svg,.player .btn svg{width:15px;height:15px;flex:none}
+    .card .btn.ic,.player .btn.ic{padding:7px;min-width:30px;justify-content:center}
+    .card .btn[hidden],.player .btn[hidden]{display:none}
+    .card .btn:focus-visible,.card .x:focus-visible,.player .btn:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
+    .card .out .hl{background:rgba(79,209,160,.3);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .card .vnote{margin-top:10px;padding:8px 10px;background:var(--cell2);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;color:var(--muted)}
+    .card .vnote.err{background:var(--err-soft);box-shadow:inset 0 0 0 1px var(--err);color:var(--err)}
+    .card .vnote[hidden]{display:none}
+    /* read-aloud bar */
+    .player{position:fixed;left:0;right:0;bottom:18px;margin:0 auto;width:fit-content;max-width:calc(100vw - 20px);display:flex;align-items:center;gap:2px;padding:6px 8px;
+      background:var(--cell);color:var(--ink);font:13px/1.4 ${FONT};pointer-events:auto;z-index:4;animation:pin .22s cubic-bezier(.16,1,.3,1)}
+    @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .player .btn.play{background:var(--accent);color:var(--accent-ink)}
+    .player .btn.play:hover{background:var(--accent-d)}
+    .player .sep{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+    .player .lbl{flex:1;min-width:0;width:230px;max-width:100%;padding:0 8px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .player .lbl.err{color:var(--err);white-space:normal;width:300px;font-weight:600}
+    .player .btn.spd{min-width:44px;justify-content:center;font:500 12px/1 var(--mono)}
+    .rd{position:fixed;left:0;top:0;width:0;height:0;opacity:.4;pointer-events:none;z-index:1}
+    .rd i{position:fixed;background:#4fd1a0}
+    @media (max-width:520px){.player .lbl{width:120px}.player .sep{display:none}}
+    @media (prefers-reduced-motion:reduce){.card,.player{animation:none}.card .sk{animation:none}}
+    .spin{display:inline-block;flex:none;width:12px;height:12px;border:2px solid rgba(233,239,230,.22);border-top-color:#4fd1a0;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}
     @keyframes s{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.box{transition:none}.box.new{animation:none}}
   `;
@@ -1879,14 +1901,27 @@
   }
 
   /* ═════════════ RESULT CARD ═════════════ */
-  let card = null, cardMoved = false, cardOff = null;
-  function closeCard() {
+  let card = null, cardMoved = false, cardOff = null, cardVoice = null;
+  // Every request that ends in the card (select area, a selection, one image) takes a ticket. Closing the card, or starting something
+  // else, makes the ticket stale, so a slow answer cannot bring back a card the user already dismissed.
+  let cardJob = 0;
+  const cardTicket = () => ++cardJob;
+  const cardShow = (job) => (o) => (job === cardJob ? showCard(o) : undefined);
+  function closeCard() { cardJob++; dropCard(); }
+  function dropCard() {
     if (cardOff) { cardOff(); cardOff = null; }
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+    if (cardVoice) { cardVoice.end(); cardVoice = null; } // stops its voice and remembers where it was
     if (card) { card.remove(); card = null; }
   }
 
   const ICONS = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M19 6.3v11.4a.8.8 0 0 1-1.25.66L9.5 12.66a.8.8 0 0 1 0-1.32l8.25-5.7A.8.8 0 0 1 19 6.3z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="16.4" y="5" width="2.6" height="14" rx="1"/><path d="M5 6.3v11.4a.8.8 0 0 0 1.25.66l8.25-5.7a.8.8 0 0 0 0-1.32l-8.25-5.7A.8.8 0 0 0 5 6.3z"/></svg>',
+    redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 2.6 5.9M4 20v-5h5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
@@ -1934,13 +1969,13 @@
     // Loading stages update the same card in place (no flash, no re-animation, keeps a dragged position).
     const fresh = !card || !card.isConnected;
     if (fresh) {
-      closeCard();
+      dropCard();
       cardMoved = false;
       card = document.createElement('div');
       card.className = 'card';
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-label', 'Translation');
-    } else card.replaceChildren();
+    } else { if (cardVoice) { cardVoice.end(); cardVoice = null; } card.replaceChildren(); }
 
     const hd = document.createElement('div'); hd.className = 'hd';
     const pair = document.createElement('div'); pair.className = 'pair';
@@ -1982,17 +2017,10 @@
       ob.setAttribute('aria-pressed', 'false');
       ob.onclick = () => { o.hidden = !o.hidden; ob.classList.toggle('on', !o.hidden); ob.setAttribute('aria-pressed', String(!o.hidden)); if (!o.hidden) o.scrollIntoView({ block: 'nearest' }); };
       ft.appendChild(ob);
-      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        const sb = cardBtn('Listen', 'speak');
-        sb.onclick = () => {
-          if (speechSynthesis.speaking) { speechSynthesis.cancel(); sb.classList.remove('on'); return; }
-          const u = new SpeechSynthesisUtterance(translated);
-          u.lang = settings.target;
-          u.onend = u.onerror = () => sb.classList.remove('on');
-          sb.classList.add('on');
-          speechSynthesis.speak(u);
-        };
-        ft.appendChild(sb);
+      if (speechOk()) {
+        const vn = document.createElement('div'); vn.className = 'vnote'; vn.hidden = true; vn.setAttribute('role', 'status');
+        bd.insertBefore(vn, o);
+        cardVoice = makeCardVoice(translated, out, vn, ft);
       }
       const sp = document.createElement('span'); sp.className = 'sp';
       const cp = cardBtn('Copy', 'copy', 'pri');
@@ -2028,6 +2056,566 @@
     card.style.top = top + 'px';
   }
 
+  /* ═════════════ READ ALOUD ═════════════ */
+  /* The voice itself is speech.js (STT.speech): voice choice, sentences, pause/resume, Chrome's speech bugs.
+     This section connects it to the page: the card's Listen button, and "Read aloud" for a selection or for the text on the screen,
+     with a small player, a highlight on the sentence being read, and a remembered position ("start where it left off"). */
+  const speechOk = () => !!(STT.speech && STT.speech.supported());
+  const voiceCfg = () => ({ rate: Math.min(2, Math.max(0.5, Number(settings.voiceRate) || 1)), voices: settings.voices || {}, offlineOnly: !!settings.offlineVoices });
+  const voiceSig = () => JSON.stringify([voiceCfg(), settings.engine, settings.neuralVoice]);
+  let liveReader = null, appliedSig = ''; // the one Reader that speaks now (card or page); starting another ends the old one
+  const rateText = () => String(Math.round(voiceCfg().rate * 100) / 100) + '×';
+  const fp = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 28); // a short fingerprint of a text, to find it again
+  const snippet = (s, n) => { s = String(s).replace(/\s+/g, ' ').trim(); n = n || 90; return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const plainBtn = (label, cls) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = label; return b; };
+
+  /* ───── the neural voice: Kokoro, run locally on the GPU in the offscreen page (tts-offscreen.mjs). The sound is played here. ───── */
+  let audioCtx = null;
+  const closeAudio = () => { if (audioCtx) { const c = audioCtx; audioCtx = null; try { c.close(); } catch (e) { /* already closed */ } } };
+  function neuralFor() {
+    if (settings.engine !== 'neural') return null;
+    return {
+      supports: (lang) => /^en/i.test(String(lang)), // the voices cover English; other languages use the best browser voice
+      context() { if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AudioContext({ sampleRate: 24000 }); return audioCtx; },
+      async clip(text, lang, rate) {
+        const r = await bg({ type: 'tts-synth', text, voice: settings.neuralVoice || 'af_heart', speed: rate });
+        if (!r || !r.ok) throw new Error((r && r.error) || 'The neural voice did not answer.');
+        const bin = atob(r.pcm), n = bin.length >> 1, data = new Float32Array(n);
+        for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; data[i] = v / 32768; }
+        return { data, sr: r.sr || 24000 };
+      }
+    };
+  }
+
+  function newReader() {
+    if (liveReader) { liveReader.destroy(); liveReader = null; }
+    closeAudio();
+    appliedSig = voiceSig();
+    const neural = neuralFor();
+    if (neural) bg({ type: 'tts-load' }); // start the engine now (a few seconds), while the text is being collected
+    liveReader = new STT.speech.Reader({ synth: speechSynthesis, Utterance: SpeechSynthesisUtterance, config: voiceCfg, neural });
+    return liveReader;
+  }
+  // Speed (or voice) changed: a running voice carries on from the same word with the new setting
+  function voiceSettingsChanged() {
+    if (liveReader && voiceSig() !== appliedSig) { appliedSig = voiceSig(); liveReader.setNeural(neuralFor()); liveReader.refresh(); }
+  }
+  async function setVoiceRate(rate) {
+    settings = { ...settings, voiceRate: rate };
+    voiceSettingsChanged();
+    try { const { settings: s } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...STT.DEFAULTS, ...(s || {}), voiceRate: rate } }); } catch (e) { /* extension reloaded: the speed applies until the page is closed */ }
+  }
+
+  /* ───── the card's Listen button ───── */
+  const cardPos = new Map(); // text -> { item, chunk }: the same text carries on where it stopped (the last few are kept)
+  function makeCardVoice(translated, out, vn, ft) {
+    const key = fp(translated) + ':' + translated.length;
+    const lang = STT.norm(settings.target) || 'en';
+    const items = [];
+    const re = /\S[\s\S]*?(?=\n[ \t]*\n|$)/g; // paragraphs: separated by a blank line
+    for (let m; (m = re.exec(translated)); ) items.push({ text: m[0], base: m.index, lang });
+    const src = { count: () => items.length, item: async (i) => items[i] || null };
+    let reader = null, noteKind = '';
+    const sb = cardBtn('Listen', 'speak');
+    const rb = cardBtn('', 'redo', 'ic'); rb.title = 'Start again from the beginning'; rb.setAttribute('aria-label', rb.title); rb.hidden = true;
+    const spd = plainBtn(rateText(), 'spd'); spd.title = 'Reading speed'; spd.setAttribute('aria-label', 'Reading speed. Click to change.');
+    const say = (msg, kind, isErr) => { noteKind = msg ? kind : ''; vn.textContent = msg || ''; vn.classList.toggle('err', !!isErr); vn.hidden = !msg; };
+    const mark = (a, b) => {
+      const hl = document.createElement('span'); hl.className = 'hl'; hl.textContent = translated.slice(a, b);
+      out.textContent = '';
+      out.append(translated.slice(0, a), hl, translated.slice(b));
+      const bd = out.parentElement;
+      if (!bd) return;
+      const r = hl.getBoundingClientRect(), br = bd.getBoundingClientRect();
+      if (r.bottom > br.bottom - 8) bd.scrollTop += r.bottom - br.bottom + 28;
+      else if (r.top < br.top + 8) bd.scrollTop -= br.top - r.top + 28;
+    };
+    const unmark = () => { out.textContent = translated; };
+    const paint = () => {
+      const st = reader ? reader.state : 'idle';
+      const on = st === 'playing' || st === 'loading';
+      let label = 'Listen', icon = 'speak';
+      if (on) { label = 'Pause'; icon = 'pause'; }
+      else if (st === 'paused' || (st === 'idle' && cardPos.has(key))) { label = 'Resume'; icon = 'play'; }
+      else if (st === 'blocked') { label = 'Play'; icon = 'play'; }
+      else if (st === 'ended') label = 'Listen again';
+      else if (st === 'error') label = 'Try again';
+      setBtn(sb, label, icon);
+      sb.classList.toggle('on', on);
+      rb.hidden = !(cardPos.has(key) || (reader && st !== 'idle' && st !== 'ended'));
+      spd.textContent = rateText();
+      if (st === 'blocked') say('Your browser needs a click before it will speak. Press Play.', 'blocked');
+      else if (on && (noteKind === 'blocked' || noteKind === 'error' || noteKind === 'fallback')) say('');
+    };
+    const begin = (pos) => {
+      endRead();                       // the page player, if it is open
+      say('');
+      reader = newReader();
+      reader.on('state', paint)
+        .on('chunk', (c) => {
+          const it = items[c.index];
+          mark(it.base + c.s, it.base + c.e);
+          cardPos.set(key, { item: c.index, chunk: c.c });
+          if (cardPos.size > 12) cardPos.delete(cardPos.keys().next().value);
+        })
+        .on('end', () => { cardPos.delete(key); unmark(); paint(); })
+        .on('note', (kind, info) => {
+          if (kind === 'no-voice') say('No ' + STT.name(info.lang) + ' voice is installed on this computer, so this may sound wrong. Add one in your system’s speech settings.', 'novoice');
+          else if (kind === 'voice-fallback') say('That voice did not respond, so another one is reading.', 'fallback');
+          else if (kind === 'neural-fallback') say('The neural voice is not available right now (' + snippet(info.error, 80) + '), so a browser voice is reading.', 'fallback');
+        })
+        .on('error', (msg) => say(msg, 'error', true));
+      reader.start(src, pos || undefined);
+      paint();
+    };
+    sb.onclick = () => {
+      const st = reader ? reader.state : 'idle';
+      if (st === 'playing' || st === 'loading') reader.pause();
+      else if (reader && (st === 'paused' || st === 'blocked' || st === 'error')) reader.resume();
+      else begin(st === 'ended' ? null : cardPos.get(key));
+    };
+    rb.onclick = () => { cardPos.delete(key); begin(null); };
+    spd.onclick = () => { setVoiceRate(STT.speech.nextRate(voiceCfg().rate)); paint(); };
+    ft.append(sb, rb, spd);
+    paint();
+    return {
+      end() { // the card closes: the voice stops, and where it was stays in cardPos
+        if (reader) { const r = reader; reader = null; if (liveReader === r) { liveReader = null; closeAudio(); } r.destroy(); }
+      }
+    };
+  }
+
+  /* ───── "Read aloud": a selection, or the text on the screen ───── */
+  // What is read: text, not controls. Hidden, off-screen, navigation, buttons, code blocks and our own overlay are left out.
+  const READ_SKIP = 'script,style,noscript,template,textarea,input,select,option,button,pre,svg,canvas,video,audio,iframe,object,embed,nav,' +
+    '[role="navigation"],[role="menu"],[role="menubar"],[role="toolbar"],[role="tablist"],[role="search"],[role="button"],' +
+    '[aria-hidden="true"],[hidden],[inert],[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]';
+  const READ_MAX_BLOCKS = 1500, READ_MAX_CHARS = 150000, READ_BLOCK_CHARS = 30000;
+  const isWs = (c) => c === 32 || (c >= 9 && c <= 13) || c === 160 || c === 0x3000 || (c >= 0x2000 && c <= 0x200a) || c === 0x202f || c === 0x205f;
+  const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+  function readableEl(el) {
+    if (el.id === HOST_ID || el.matches(READ_SKIP)) return false;
+    if (el.tagName === 'FOOTER' && !el.closest('article,main,section')) return false; // the page's footer, not an article's
+    try { if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false; } catch (e) { /* older engine */ }
+    return true;
+  }
+
+  // The page's text as a list of blocks (a paragraph, a heading, a list item, a cell...) in reading order: [{ el, key }].
+  // With a dialog open, only the dialog is read (the page behind it is not what the user is looking at).
+  function collectBlocks() {
+    let root = document.body || document.documentElement;
+    for (const d of document.querySelectorAll('dialog[open],[aria-modal="true"]')) if (readableEl(d)) { root = d; break; }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.nodeType === 1 ? (readableEl(n) ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT) : NodeFilter.FILTER_ACCEPT)
+    });
+    const out = [];
+    let chars = 0, cur = null;
+    for (let n; (n = walker.nextNode()); ) {
+      const v = n.nodeValue;
+      if (!v || !/[\p{L}\p{N}]/u.test(v)) continue;
+      const b = blockOf(n);
+      if (!b) continue;
+      if (!cur || cur.el !== b) {
+        if (out.length >= READ_MAX_BLOCKS || chars >= READ_MAX_CHARS) break;
+        cur = { el: b, head: '' };
+        out.push(cur);
+      }
+      if (cur.head.length < 80) cur.head += v;
+      chars += v.length;
+    }
+    const wide = Math.max(document.documentElement.scrollWidth, innerWidth);
+    // Pictures that were translated by OCR show their text as labels of ours. That is the text the user sees, so that is what is read,
+    // and whatever text the page itself has under such a picture (an invisible text layer, the original) is not.
+    const live = groups.filter((g) => g.el.isConnected && g.units.some((u) => u.box && u.box.isConnected && !u.ghost)).sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const covers = live.map((g) => g.el.getBoundingClientRect());
+    const dom = out.filter((e) => {
+      e.key = fp(e.head);
+      if (!e.key) return false;
+      const r = e.el.getBoundingClientRect();
+      if (!(r.width >= 2 && r.height >= 2 && r.right > -20 && r.left < wide + 20)) return false; // collapsed, or parked off to the side ("screen reader only" text)
+      const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      return !covers.some((c) => cx >= c.left && cx <= c.right && cy >= c.top && cy <= c.bottom);
+    });
+    if (!live.length) return dom;
+    const merged = dom.slice();
+    let from = 0;
+    for (const g of live) { // each picture's labels go where the picture is in the document
+      let at = merged.findIndex((e, i) => i >= from && !!(g.el.compareDocumentPosition(e.el) & Node.DOCUMENT_POSITION_FOLLOWING) && !g.el.contains(e.el));
+      if (at < 0) at = merged.length;
+      const labels = overlayOrder(g).map((u) => ({ el: u.box, ov: u, key: fp(u.text) }));
+      merged.splice(at, 0, ...labels);
+      from = at + labels.length;
+    }
+    return merged;
+  }
+
+  // The labels of a translated picture in reading order: full-width items (titles) split the page into bands; inside a band the columns
+  // go left to right (a two-page spread: left page, then right page), each top to bottom. Running heads and page numbers are not read.
+  function overlayOrder(g) {
+    const us = g.units.filter((u) => !u.ghost && u.box && u.box.isConnected && u.role !== 'header' && u.text && /[\p{L}\p{N}]/u.test(u.text)).sort((a, b) => a.y0 - b.y0);
+    const out = [];
+    let band = [];
+    const flush = () => {
+      const cols = [];
+      for (const u of band.sort((a, b) => a.x0 - b.x0)) {
+        const c = cols.find((k) => Math.min(k.x1, u.x1) - Math.max(k.x0, u.x0) >= 0.3 * Math.min(k.x1 - k.x0, u.x1 - u.x0));
+        if (c) { c.us.push(u); c.x0 = Math.min(c.x0, u.x0); c.x1 = Math.max(c.x1, u.x1); } else cols.push({ x0: u.x0, x1: u.x1, us: [u] });
+      }
+      cols.sort((a, b) => a.x0 - b.x0);
+      for (const c of cols) out.push(...c.us.sort((a, b) => a.y0 - b.y0));
+      band = [];
+    };
+    for (const u of us) { if (u.x1 - u.x0 > g.bw * 0.6) { flush(); out.push(u); } else band.push(u); }
+    flush();
+    return out;
+  }
+
+  // Translation is still arriving for this block (it was queued or is on its way): reading it now would read the old language
+  function translationPending(el) {
+    if (!active || !settings.pageText) return false;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n, k = 0; (n = w.nextNode()) && k < 200; k++) {
+      if (!LETTER.test(n.nodeValue) || ours.get(n) === n.nodeValue) continue;
+      const p = n.parentElement;
+      if (queue.has(n) || inflight.get(n) === n.nodeValue || (p && pendingByParent.has(p) && pendingByParent.get(p).has(n))) return true;
+    }
+    return false;
+  }
+
+  // The text of one block, with whitespace collapsed like the browser shows it, and a map back to the text nodes (for the highlight).
+  // runs: [{ node, off, at, len }]: text[at .. at+len) is node.nodeValue[off .. off+len)
+  function readBlock(el) {
+    let text = '', lastSpace = true, run = null;
+    const runs = [];
+    const put = (node, off, ch) => {
+      if (run && run.node === node && run.off + run.len === off) run.len++;
+      else { run = { node, off, at: text.length, len: 1 }; runs.push(run); }
+      text += ch;
+    };
+    const walk = (parent) => {
+      for (let c = parent.firstChild; c && text.length < READ_BLOCK_CHARS; c = c.nextSibling) {
+        if (c.nodeType === 3) {
+          const v = c.nodeValue;
+          for (let i = 0; i < v.length; i++) {
+            if (isWs(v.charCodeAt(i))) { if (!lastSpace) put(c, i, ' '); lastSpace = true; }
+            else { put(c, i, v[i]); lastSpace = false; }
+          }
+        } else if (c.nodeType === 1) {
+          if (c.tagName === 'BR') { text += '\n'; lastSpace = true; run = null; }
+          else if (isBlock(c) || !readableEl(c)) continue; // a nested block is an entry of its own
+          else walk(c);
+        }
+      }
+    };
+    walk(el);
+    return { text, runs };
+  }
+
+  // Which language is this text in? Voices are per language, and a translated page is still marked with its old language.
+  async function readLang(text, el, prev) {
+    const n = letterCount(text);
+    if (n >= 30) {
+      const r = await detectRaw(text);
+      const top = r && r.langs[0];
+      if (top && (top.p >= 60 || r.reliable)) return top.c;
+    }
+    if (n < 30 && prev) return prev;                                           // a short heading: same language as what came before
+    if (active && settings.pageText) return STT.norm(settings.target) || 'en'; // translated page: the text is in the target language
+    const holder = el && el.closest ? el.closest('[lang]') : null;
+    return STT.norm((holder && holder.getAttribute('lang')) || document.documentElement.lang) || STT.norm(settings.target) || 'en';
+  }
+
+  // The DOM range of text[s, e) of an item read with readBlock (null if the page changed under us)
+  function rangeFor(it, s, e) {
+    if (!it || !it.runs || !it.runs.length) return null;
+    const find = (pos) => {
+      let lo = 0, hi = it.runs.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1, r = it.runs[mid];
+        if (pos < r.at) hi = mid - 1; else if (pos >= r.at + r.len) lo = mid + 1; else return r;
+      }
+      return null;
+    };
+    let a = find(s), z = find(e - 1);
+    for (let i = 0; !a && i < 4 && s < e; i++) a = find(++s);
+    for (let i = 0; !z && i < 4 && e - 1 > s; i++) z = find(--e - 1);
+    if (!a || !z) return null;
+    try {
+      const rg = document.createRange();
+      rg.setStart(a.node, a.off + (s - a.at));
+      rg.setEnd(z.node, z.off + (e - 1 - z.at) + 1);
+      return rg;
+    } catch (e2) { return null; } // the text node changed length (a translation just arrived)
+  }
+  const firstRect = (range) => { try { for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) return r; } catch (e) { /* detached */ } return null; };
+
+  const posKeyOf = (k) => 'readpos:' + k;
+  async function loadPos(k) { try { const key = posKeyOf(k); const o = await chrome.storage.session.get(key); return (o && o[key]) || null; } catch (e) { return null; } }
+
+  // the first block on the screen (partly visible counts), else the first one below it
+  function firstOnScreen(entries) {
+    let below = -1;
+    for (let i = 0; i < entries.length; i++) {
+      const r = entries[i].el.getBoundingClientRect();
+      if (r.bottom > 2 && r.top < innerHeight && r.width > 0 && r.height > 0) return i;
+      if (below < 0 && r.top >= innerHeight) below = i;
+    }
+    return Math.max(0, below);
+  }
+  // find the block we stopped at, even if blocks were added or removed since (same text, nearest to where it was)
+  function locate(entries, saved) {
+    let best = -1;
+    entries.forEach((e, i) => { if (e.key === saved.key && (best < 0 || Math.abs(i - saved.ord) < Math.abs(best - saved.ord))) best = i; });
+    return best;
+  }
+
+  function pageSource(entries) {
+    let prev = null;
+    return {
+      entries,
+      count: () => entries.length,
+      item: async (i) => {
+        const e = entries[i];
+        if (!e || !e.el.isConnected) return null;
+        if (e.ov) { // a label on a translated picture: its text is in the target language already
+          if (e.ov.ghost || !e.ov.span || !e.ov.span.isConnected) return null;
+          const lb = readBlock(e.ov.span);
+          return /[\p{L}\p{N}]/u.test(lb.text) ? { text: lb.text, lang: STT.norm(settings.target) || 'en', runs: lb.runs, key: e.key, ord: i, el: e.el } : null;
+        }
+        // text that is being translated right now: wait for the translation (a moment, no more) instead of reading the old language
+        for (let t0 = Date.now(); Date.now() - t0 < 2500 && translationPending(e.el); ) await new Promise((r) => setTimeout(r, 120));
+        const b = readBlock(e.el);
+        if (!/[\p{L}\p{N}]/u.test(b.text)) return null;
+        const lang = (prev = await readLang(b.text, e.el, prev));
+        return { text: b.text, lang, runs: b.runs, key: e.key, ord: i, el: e.el };
+      },
+      // the end of the list: a page that loads more as you scroll (we scrolled along while reading) may have grown
+      more: async () => {
+        await new Promise((r) => setTimeout(r, 900));
+        const fresh = collectBlocks();
+        const last = entries[entries.length - 1];
+        const at = last ? fresh.findIndex((x) => x.el === last.el) : -1;
+        const add = at >= 0 ? fresh.slice(at + 1) : [];
+        entries.push(...add);
+        return add.length;
+      }
+    };
+  }
+  function selectionSource(text) {
+    const parts = String(text).slice(0, 200000).split(/\n+/).map((s) => s.trim()).filter(Boolean);
+    let prev = null;
+    return {
+      count: () => parts.length,
+      item: async (i) => (parts[i] == null ? null : { text: parts[i], lang: (prev = await readLang(parts[i], null, prev)), runs: null })
+    };
+  }
+
+  let rd = null, reading = false; // the read-aloud session (reader, player, highlight, listeners) / a start is in progress
+
+  function buildPlayer() {
+    ensureOverlay();
+    const el = document.createElement('div'); el.className = 'player'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Read aloud');
+    const ic = (label, icon, cls) => { const b = document.createElement('button'); b.className = 'btn ic' + (cls ? ' ' + cls : ''); b.innerHTML = ICONS[icon]; b.title = label; b.setAttribute('aria-label', label); return b; };
+    const prev = ic('Previous sentence', 'prev'), play = ic('Pause', 'pause', 'play'), next = ic('Next sentence', 'next');
+    const lbl = document.createElement('div'); lbl.className = 'lbl';
+    const here = plainBtn('From screen'); here.title = 'Start from the top of the screen instead'; here.hidden = true;
+    const spd = plainBtn(rateText(), 'spd'); spd.title = 'Reading speed'; spd.setAttribute('aria-label', 'Reading speed. Click to change.');
+    const jump = ic('Go to the sentence being read', 'down'); jump.hidden = true;
+    const sep = document.createElement('i'); sep.className = 'sep';
+    const x = ic('Stop reading (Esc)', 'close');
+    el.append(prev, play, next, lbl, here, spd, jump, sep, x);
+    const hl = document.createElement('div'); hl.className = 'rd';
+    shadow.append(hl, el);
+    return { el, hl, prev, play, next, lbl, here, spd, jump, x };
+  }
+
+  function paintPlayer() {
+    if (!rd) return;
+    const ui = rd.ui, st = rd.reader.state;
+    if (!ui.el.isConnected) { ensureOverlay(); shadow.append(ui.hl, ui.el); } // the page removed our overlay
+    const on = st === 'playing' || st === 'loading' || (st === 'idle' && !rd.now); // before the first sentence the voice is starting, not paused
+    ui.play.innerHTML = ICONS[on ? 'pause' : 'play'];
+    const pl = on ? 'Pause' : st === 'ended' ? 'Read again' : 'Resume';
+    ui.play.title = pl; ui.play.setAttribute('aria-label', pl);
+    let text = '', err = false;
+    if (st === 'error') { text = rd.lastError || 'The voice stopped.'; err = true; }
+    else if (st === 'blocked') text = 'Your browser needs a click before it will speak. Press play.';
+    else if (st === 'ended') text = 'Finished';
+    else if (st === 'paused' || (st === 'idle' && rd.now)) text = 'Paused';
+    else if (st === 'loading' && rd.reader.neural && !rd.reader._neuralOff) text = 'Preparing the neural voice… (a few seconds the first time)';
+    else if (rd.hint && Date.now() < rd.hintUntil) text = rd.hint;
+    else text = rd.now || 'Getting the voice ready…';
+    ui.lbl.textContent = text;
+    ui.lbl.title = text;
+    ui.lbl.classList.toggle('err', err);
+    ui.spd.textContent = rateText();
+  }
+
+  // Draws the sentence being read as translucent boxes over the page (nothing in the page itself is touched)
+  let paintQueued = false;
+  function paintRange() {
+    if (paintQueued) return;
+    paintQueued = true;
+    requestAnimationFrame(() => {
+      paintQueued = false;
+      if (!rd) return;
+      const hl = rd.ui.hl;
+      hl.textContent = '';
+      if (!rd.range) return;
+      let rects;
+      try { rects = Array.from(rd.range.getClientRects()); } catch (e) { return; }
+      const minH = rects.reduce((m, r) => (r.height > 1 ? Math.min(m, r.height) : m), Infinity);
+      for (const r of rects) {
+        if (r.width < 2 || r.height < 2 || (rects.length > 1 && r.height > minH * 3)) continue; // skip the box of a wrapping element
+        if (r.bottom < -20 || r.top > innerHeight + 20) continue;
+        const b = document.createElement('i');
+        b.style.cssText = `left:${r.left - 2}px;top:${r.top - 1}px;width:${r.width + 4}px;height:${r.height + 2}px`;
+        hl.appendChild(b);
+      }
+    });
+  }
+
+  function scrollParentOf(el) {
+    for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowY;
+      if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p;
+    }
+    return null; // the page itself
+  }
+  // keeps the sentence being read in view, unless the user scrolled somewhere else themselves
+  function bringIntoView(range) {
+    if (!rd || !rd.follow || !range) return;
+    const r = firstRect(range);
+    if (!r) return;
+    const sp = scrollParentOf(range.startContainer.parentElement);
+    const top0 = sp ? sp.getBoundingClientRect().top : 0, h = sp ? sp.clientHeight : innerHeight;
+    if (r.top >= top0 + Math.min(90, h * 0.12) && r.bottom <= top0 + h - (sp ? 24 : 110)) return; // comfortably visible (the player sits at the bottom)
+    (sp || window).scrollBy({ top: r.top - (top0 + h * 0.28), behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+
+  function writePos(s) {
+    if (!s || !s.lastPos) return;
+    s.saveAt = Date.now();
+    try { chrome.storage.session.set({ [s.posKey]: s.lastPos }).catch(() => {}); } catch (e) { /* extension reloaded */ }
+  }
+
+  function endRead() {
+    if (!rd) return;
+    const s = rd;
+    rd = null;
+    clearInterval(s.nav);
+    for (const [t, fn, o] of s.listeners) window.removeEventListener(t, fn, o);
+    writePos(s); // where we were stays for next time (nothing to write once the end was reached)
+    if (liveReader === s.reader) { liveReader = null; closeAudio(); }
+    s.reader.destroy();
+    s.ui.el.remove();
+    s.ui.hl.remove();
+  }
+
+  async function readAloud(msg) {
+    if (reading) return;
+    reading = true;
+    try {
+      await loadSettings();
+      if (!speechOk()) return showCard({ anchor: null, error: 'This browser has no speech voices to read with.' });
+      if (rd) { rd.reader.toggle(); return; } // the shortcut again: pause / resume
+      const sel = String((msg && msg.text) || (window.getSelection && window.getSelection().toString()) || '').trim();
+      let src, pos, mode = 'selection', resumed = false;
+      const key = pageKey();
+      if (sel) src = selectionSource(sel);
+      else {
+        mode = 'page';
+        const entries = collectBlocks();
+        if (!entries.length) return showCard({ anchor: null, error: 'There is no text on this screen to read. For text inside a picture, use Select area first.' });
+        src = pageSource(entries);
+        const saved = await loadPos(key);
+        const startIn = async (i, ck, cx) => { // chunk to begin with inside block i: the one we stopped at, else the first one that is on the screen
+          const it = await src.item(i);
+          if (!it) return { item: i, chunk: 0 };
+          const chunks = STT.speech.chunkText(it.text, it.lang);
+          let c = ck ? chunks.findIndex((x) => fp(x.text) === ck) : -1;
+          if (c < 0 && cx != null) c = Math.min(cx, Math.max(0, chunks.length - 1));
+          if (c < 0) { c = 0; for (let k = 0; k < chunks.length; k++) { const rg = rangeFor(it, chunks[k].s, chunks[k].e); const r = rg && firstRect(rg); if (r && r.bottom > 4) { c = k; break; } } }
+          return { item: i, chunk: c };
+        };
+        const at = saved && Date.now() - saved.t < 12 * 3600e3 ? locate(entries, saved) : -1;
+        if (at >= 0) { pos = await startIn(at, saved.ck, saved.cx); resumed = true; }
+        else pos = await startIn(firstOnScreen(entries));
+      }
+      closeCard();
+      const ui = buildPlayer();
+      const reader = newReader();
+      rd = { mode, reader, ui, src, key, posKey: posKeyOf(key), follow: true, range: null, now: '', hint: '', hintUntil: 0, lastError: '', lastPos: null, saveAt: 0, listeners: [], nav: 0 };
+      const s = rd;
+
+      reader.on('state', paintPlayer)
+        .on('chunk', (c) => {
+          s.now = snippet(c.text);
+          s.range = rangeFor(c.item, c.s, c.e);
+          paintRange();
+          bringIntoView(s.range);
+          paintPlayer();
+          if (s.mode === 'page') { s.lastPos = { key: c.item.key, ord: c.item.ord, ck: fp(c.text), cx: c.c, t: Date.now() }; if (Date.now() - s.saveAt > 700) writePos(s); }
+        })
+        .on('note', (kind, info) => {
+          if (kind === 'no-voice') { s.hint = 'No ' + STT.name(info.lang) + ' voice is installed. Add one in your system speech settings.'; s.hintUntil = Date.now() + 9000; }
+          else if (kind === 'voice-fallback') { s.hint = 'That voice did not respond. Using another one.'; s.hintUntil = Date.now() + 5000; }
+          else if (kind === 'neural-fallback') { s.hint = 'Neural voice unavailable (' + snippet(info.error, 50) + '). Using a browser voice.'; s.hintUntil = Date.now() + 9000; }
+          paintPlayer();
+        })
+        .on('error', (m) => { s.lastError = m; paintPlayer(); })
+        .on('end', () => { s.lastPos = null; try { chrome.storage.session.remove(s.posKey).catch(() => {}); } catch (e) { /* gone */ } paintPlayer(); setTimeout(() => { if (rd === s) endRead(); }, 2200); });
+
+      const toggle = () => { if (s.reader.state === 'ended') s.reader.restart(); else s.reader.toggle(); };
+      ui.play.onclick = toggle;
+      ui.prev.onclick = () => { s.follow = true; ui.jump.hidden = true; s.reader.skip(-1); };
+      ui.next.onclick = () => { s.follow = true; ui.jump.hidden = true; s.reader.skip(1); };
+      ui.spd.onclick = () => { setVoiceRate(STT.speech.nextRate(voiceCfg().rate)); paintPlayer(); };
+      ui.jump.onclick = () => { s.follow = true; ui.jump.hidden = true; bringIntoView(s.range); };
+      ui.x.onclick = () => endRead();
+      ui.here.onclick = async () => {
+        ui.here.hidden = true;
+        const i = firstOnScreen(s.src.entries);
+        s.follow = true; ui.jump.hidden = true;
+        const it = await s.src.item(i);
+        let c = 0;
+        if (it) { const chunks = STT.speech.chunkText(it.text, it.lang); for (let k = 0; k < chunks.length; k++) { const rg = rangeFor(it, chunks[k].s, chunks[k].e); const r = rg && firstRect(rg); if (r && r.bottom > 4) { c = k; break; } } }
+        if (rd === s) s.reader.start(s.src, { item: i, chunk: c });
+      };
+      if (resumed) { ui.here.hidden = false; setTimeout(() => { ui.here.hidden = true; }, 12000); s.hint = 'Continuing where you left off'; s.hintUntil = Date.now() + 5000; }
+
+      // the user scrolls: stop dragging the page back to the sentence (the jump button brings them there)
+      const userScroll = (e) => {
+        if (!rd || !rd.follow || (e.composedPath && e.composedPath().includes(host))) return;
+        if (e.type === 'keydown') {
+          const t = e.target;
+          if (!/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return; // typing is not scrolling
+        }
+        if (e.type === 'pointerdown' && e.clientX < document.documentElement.clientWidth) return; // only a press on the scrollbar
+        rd.follow = false; ui.jump.hidden = false;
+      };
+      const onKey = (e) => { if (e.key === 'Escape' && rd === s) endRead(); };
+      const onHide = () => { writePos(s); try { s.reader.stop(); } catch (e) { /* ignore */ } };
+      const L = (t, fn, o) => { window.addEventListener(t, fn, o); s.listeners.push([t, fn, o]); };
+      L('wheel', userScroll, { capture: true, passive: true });
+      L('touchmove', userScroll, { capture: true, passive: true });
+      L('keydown', userScroll, true);
+      L('pointerdown', userScroll, true);
+      L('keydown', onKey, true);
+      L('scroll', paintRange, { capture: true, passive: true });
+      L('resize', paintRange, { passive: true });
+      L('pagehide', onHide);
+      s.nav = setInterval(() => { if (pageKey() !== s.key) endRead(); }, 600); // a single-page app moved on: the old page's text is gone
+
+      paintPlayer();
+      reader.start(src, pos);
+    } catch (e) {
+      endRead();
+      showCard({ anchor: null, error: 'Could not start reading: ' + ((e && e.message) || e) });
+    } finally { reading = false; }
+  }
+
   /* ═════════════ AREA SELECT ═════════════ */
   function pickArea() {
     return new Promise((resolve) => {
@@ -2059,41 +2647,46 @@
   async function startSnip() {
     const rect = await pickArea();
     if (!rect) return;
+    const job = cardTicket(), show = cardShow(job);
     try {
       const shot = await captureViewport();
-      showCard({ anchor: rect, loading: 'Reading the text…' });
+      show({ anchor: rect, loading: 'Reading the text…' });
       await loadOcrGuess();
       const image = await encodeCanvas(cropShot(shot, rect).gray);
-      const res = await readAndTranslate(image, epoch, (s) => showCard({ anchor: rect, loading: s }));
+      const res = await readAndTranslate(image, epoch, (s) => show({ anchor: rect, loading: s }));
+      if (job !== cardJob) return; // the card was closed while the text was being read
       if (!res) return closeCard(); // translation was stopped/restarted meanwhile: don't leave a spinner up
       if (!res.paragraphs.length || !res.t) {
-        return showCard({ anchor: rect, error: 'No readable text in that area. Try a tighter selection, or choose the text language under "Image text language" in the popup.' });
+        return show({ anchor: rect, error: 'No readable text in that area. Try a tighter selection, or choose the text language under "Image text language" in the popup.' });
       }
       // paragraphs are separate items of one translation (each sees its neighbours), shown with a blank line between them
-      showCard({ anchor: rect, original: res.paragraphs.map((p) => p.text).join('\n\n'), translated: res.t.full.join('\n\n'), detected: res.t.detected, hint: res.note });
+      show({ anchor: rect, original: res.paragraphs.map((p) => p.text).join('\n\n'), translated: res.t.full.join('\n\n'), detected: res.t.detected, hint: res.note });
     } catch (e) {
-      showCard({ anchor: rect, error: e.message });
+      show({ anchor: rect, error: e.message });
     }
   }
 
   async function showSelection(text) {
     if (!text) return;
     closeCard(); // a new request starts a new card at the new spot
+    const job = cardTicket(), show = cardShow(job);
     let anchor = null;
     const s = window.getSelection();
     if (s && s.rangeCount) { const r = s.getRangeAt(0).getBoundingClientRect(); if (r.width || r.height) anchor = { left: r.left, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; }
-    showCard({ anchor, loading: 'Translating…' });
     // blank-line separated paragraphs are consecutive items (translated together, so each has its context); line breaks survive as <br>
     const paras = String(text).split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-    if (!paras.length) return closeCard();
+    if (!paras.length) return;
+    show({ anchor, loading: 'Translating…' });
     const t = await bg({ type: 'translate', texts: paras.map((p) => escHtml(p).replace(/\r?\n/g, '<br>')), sl: settings.source, tl: settings.target, mode: 'html', priority: 'high' });
-    if (!t || !t.ok) return showCard({ anchor, error: (t && t.error) || 'Translation failed' });
-    const out = paras.map((_, i) => ocrSplitBr(t.translations[i]).join('\n')).join('\n\n');
-    showCard({ anchor, original: text, translated: out, detected: t.detected });
+    if (job !== cardJob) return; // closed while waiting
+    if (!t || !t.ok) return show({ anchor, error: (t && t.error) || 'Translation failed. Check your connection and try again.' });
+    const out = paras.map((_, i) => ocrSplitBr((t.translations || [])[i] || paras[i]).join('\n')).join('\n\n');
+    show({ anchor, original: text, translated: out, detected: t.detected });
   }
 
   async function translateImageBySrc(src) {
     closeCard();
+    const job = cardTicket(), show = cardShow(job);
     const el = [...document.images].find((i) => i.currentSrc === src || i.src === src);
     if (el) {
       const r = el.getBoundingClientRect();
@@ -2106,16 +2699,18 @@
       return;
     }
     // image lives in another frame or is not an <img>: read it straight from its URL
-    showCard({ anchor: null, loading: 'Reading the image…' });
+    show({ anchor: null, loading: 'Reading the image…' });
     const d = await bg({ type: 'fetch-image', url: src });
-    if (!d || !d.ok) return showCard({ error: (d && d.error) || 'Could not load the image.' });
+    if (job !== cardJob) return;
+    if (!d || !d.ok) return show({ error: (d && d.error) || 'Could not load the image.' });
     try {
       await loadOcrGuess();
-      const res = await readAndTranslate(d.dataUrl, epoch, (s) => showCard({ loading: s }));
+      const res = await readAndTranslate(d.dataUrl, epoch, (s) => show({ loading: s }));
+      if (job !== cardJob) return;
       if (!res) return closeCard();
-      if (!res.paragraphs.length || !res.t) return showCard({ error: 'No readable text found in this image.' });
-      showCard({ original: res.paragraphs.map((p) => p.text).join('\n\n'), translated: res.t.full.join('\n\n'), detected: res.t.detected, hint: res.note });
-    } catch (e) { showCard({ error: e.message }); }
+      if (!res.paragraphs.length || !res.t) return show({ error: 'No readable text found in this image.' });
+      show({ original: res.paragraphs.map((p) => p.text).join('\n\n'), translated: res.t.full.join('\n\n'), detected: res.t.detected, hint: res.note });
+    } catch (e) { show({ error: e.message }); }
   }
 
   /* ═════════════ START / STOP ═════════════ */
@@ -2262,6 +2857,7 @@
     if (area !== 'local' || !ch.settings) return;
     const old = settings;
     settings = { ...STT.DEFAULTS, ...(ch.settings.newValue || {}) };
+    voiceSettingsChanged(); // a new speed or voice applies to what is being read right now
     onSettingsChanged(old);
   });
 
@@ -2277,12 +2873,14 @@
       case 'snip': if (IS_TOP) loadSettings().then(startSnip); break;
       case 'rescan': if (IS_TOP) loadSettings().then(() => scanImages(true)); break;
       case 'selection': if (IS_TOP) showSelection(msg.text); break;
+      case 'read': if (IS_TOP) readAloud(msg); break;
       case 'image-src': if (IS_TOP) loadSettings().then(() => translateImageBySrc(msg.src)); break;
     }
     sendResponse({ ok: true });
   });
 
   (async function init() {
+    if (IS_TOP && speechOk()) { try { speechSynthesis.getVoices(); } catch (e) { /* no speech */ } } // makes Chrome start building its voice list now, not at the first "Read aloud"
     const seq = cmdSeq;
     await loadSettings();
     // The background script knows whether translation is on for this tab (it stays on while you

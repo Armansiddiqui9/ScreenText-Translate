@@ -16,8 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Only what Chrome needs at run time. Everything else (tests/, docs/, scripts/, .github/, ...) stays out.
 const INCLUDE_FILES = ['manifest.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md'];
-const INCLUDE_DIRS = ['icons', 'lib'];
-const INCLUDE_TOP_LEVEL = /\.(js|html|css)$/;
+const INCLUDE_DIRS = ['icons', 'lib', 'fonts'];
+const INCLUDE_TOP_LEVEL = /\.(js|mjs|html|css)$/;
 
 const outIdx = process.argv.indexOf('--out');
 const outDir = outIdx > 0 ? process.argv[outIdx + 1] : join(root, 'dist');

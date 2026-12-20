@@ -19,7 +19,8 @@ says exactly what the extension does with your data.
   jsDelivr CDN (`cdn.jsdelivr.net`) the first time you use that language. The
   request contains no page content, but the CDN can see your IP address and
   which language file you asked for.
-* **Listen button.** The result card's **Listen** button uses the browser's built-in speech synthesis. The extension sends nothing for it, but some browser voices (for example Chrome's online voices) are provided by a remote service that the browser, not this extension, contacts.
+* **Neural voice (only if you switch it on).** The first time, the extension downloads the Kokoro voice model (about 326 MB) and the voice you pick from `huggingface.co` (and the CDN it redirects to). The request contains no page content; the host can see your IP address and which files you asked for. After that the voice runs entirely on your graphics card: the text you read is never sent anywhere for it. **Remove** in the popup deletes the downloaded model.
+* **Listen and Read aloud.** Both use the browser's built-in speech synthesis. The extension sends nothing for them, but some browser voices (for example Chrome's Google voices and Edge's "Natural" voices) are provided by a remote service that the browser, not this extension, contacts with the text being read. Turn on **Offline voices only** in the popup (Settings → Voice) to never use those voices.
 
 Nothing else is sent. There is no telemetry, crash reporting or advertising.
 
@@ -29,7 +30,7 @@ Nothing else is sent. There is no telemetry, crash reporting or advertising.
   extension captures the visible tab, crops the image and runs OCR locally
   (Tesseract compiled to WebAssembly, in an offscreen document). Only the
   recognised text is later sent for translation, as described above.
-* **Settings** (target and source language, toggles, the sites you chose to
+* **Settings** (target and source language, toggles, the voice and speed you picked, the sites you chose to
   always translate, and your API key if you entered one) are stored in
   `chrome.storage.local`.
 * **Translation cache (optional).** With **Remember translations** on (the
@@ -38,7 +39,8 @@ Nothing else is sent. There is no telemetry, crash reporting or advertising.
   and the cache is deleted and nothing is kept on disk.
 * **OCR language memory.** The OCR language that worked for a site is kept in
   `chrome.storage.session` (memory only) and is gone when the browser closes.
-  The same storage records which tabs currently have translation switched on.
+  The same storage records which tabs currently have translation switched on, and
+  where **Read aloud** stopped on a page (a short fingerprint of the sentence, not the text).
 * **OCR language models** downloaded for other languages are kept in the
   browser's IndexedDB, and recent OCR results are kept in memory only.
 
