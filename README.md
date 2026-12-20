@@ -3,12 +3,16 @@
 Translate **everything you can see**: page text, and the text *inside* images, scanned book pages, canvases, screenshots and paused videos. It runs as a Chrome extension (Manifest V3). OCR runs on your computer, and you don't need an API key.
 
 <p align="center">
-  <img src="docs/screenshots/popup.png" width="300" alt="The ScreenText Translate popup">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/card.png" width="520" alt="A translation result card over a Spanish page">
+  <img src="docs/screenshots/page.png" width="760" alt="A Spanish article translated to English in place, with the read-aloud player open and the sentence being read highlighted">
 </p>
 
-The popup, the result card and the read-aloud player share one dark look with the [homepage](site/): near-black surfaces, a single mint accent and pixel-notched corners.
+<p align="center">
+  <img src="docs/screenshots/popup.png" width="280" alt="The ScreenText Translate popup: language pair, Show original, status and tools">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/card.png" width="480" alt="The result card after Select area: the translation with Original, Listen and Copy">
+</p>
+
+<sub>Top: a page translated in place while it is read aloud. Bottom: the toolbar popup, and the result card from Select area. They share one dark look with the [homepage](site/): near-black surfaces, a single mint accent and pixel-notched corners.</sub>
 
 ---
 
@@ -40,6 +44,8 @@ The extension uses Google's free web translation endpoint. It doesn't send text 
 * Up to 6 translation requests run at once. Text on screen goes first, and identical requests are merged.
 * Translations are cached across browser restarts. You can turn this off with **Remember translations**.
 * The OCR language that worked for a site is remembered for the browser session, so the "wrong language, read again" step happens at most once per site.
+
+Measured numbers (requests and time per page, OCR accuracy and speed, read-aloud latency), the rate-limit analysis and the list of known weak spots are in [BENCHMARKS.md](BENCHMARKS.md). Those timings come from one laptop, so use them as a guide, not a promise.
 
 ---
 
@@ -135,6 +141,7 @@ langs.js          Shared language table (Google code ↔ name ↔ Tesseract code
 speech.js         Read-aloud engine: voice ranking, text clean-up, sentence chunking, pause/resume, Chrome speech workarounds
 lib/              tesseract.js + WASM core + bundled English model
 docs/             Install guide, screenshots and store listing draft
+BENCHMARKS.md     Benchmarks and architecture audit (translation, OCR, read aloud)
 scripts/          build-zip.mjs (release package)
 tests/            Developer-only test harnesses
 ```
@@ -182,20 +189,20 @@ npm run build    # writes dist/screentext-translate-v<version>.zip, the same fil
 
 ### Publishing a release (maintainers)
 
-The **Releases** page fills itself when you push a version tag; the [Release workflow](.github/workflows/release.yml) builds the zip and attaches it.
+Pushing a version tag does everything: the [Release workflow](.github/workflows/release.yml) builds the zip and a `SHA256SUMS` file and publishes the GitHub Release, then the [Deploy homepage workflow](.github/workflows/pages.yml) runs by itself and points the homepage's Download buttons at the new zip.
 
 1. Make sure the version is the same in `manifest.json` and `package.json`, and that the top section of `CHANGELOG.md` has that version and today's date (change "Unreleased").
 2. `npm test && npm run build` locally.
-3. Merge to `master`, then tag and push: `git tag v1.2.0 && git push origin v1.2.0`.
-4. Watch the **Actions** tab. When it is green, `screentext-translate-v1.2.0.zip` is on the [Releases](../../releases) page with install steps and the changelog as notes.
+3. Merge to `master`, then tag the merge commit and push: `git tag v1.2.0 && git push origin v1.2.0`.
+4. Watch the **Actions** tab. When **Release** and then **Deploy homepage** are green, `screentext-translate-v1.2.0.zip` is on the [Releases](../../releases) page (with install steps, the changelog and its SHA-256 as notes) and the homepage links to it.
 
-If a release run fails, fix the cause and re-run it from **Actions → Release → Run workflow** with the same tag. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing-maintainers).
+The Release run refuses to publish if the tag is not on `master`, does not match `manifest.json`, has no `CHANGELOG.md` section, or a test fails. If a run fails, fix the cause and re-run it from **Actions → Release → Run workflow** with the same tag. One-time setup: **Settings → Pages → Source = GitHub Actions**. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing-maintainers).
 
 The homepage in `site/` is deployed by the **Deploy homepage** workflow. One-time setup: repository **Settings → Pages → Source = GitHub Actions**.
 
 ## Project status
 
-The current version is in `manifest.json`; see [CHANGELOG.md](CHANGELOG.md) for what changed. Releases are distributed as a zip on [GitHub Releases](../../releases), free, with no store account or fee; unzip it and load it unpacked as described above. Publishing to a browser store is optional and not planned (a draft listing is kept in [docs/STORE_LISTING.md](docs/STORE_LISTING.md) in case that changes). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative.
+The current version is in `manifest.json`; see [CHANGELOG.md](CHANGELOG.md) for what changed. Releases are distributed as a zip on [GitHub Releases](../../releases), free, with no store account or fee; unzip it and load it unpacked as described above. Publishing to a browser store is optional and not planned (a draft listing is kept in [docs/STORE_LISTING.md](docs/STORE_LISTING.md) in case that changes). The free Google endpoint it uses is unofficial and can change or throttle without notice; adding your own Cloud Translation key is the stable alternative. How that endpoint behaves under load, and the fixes it recommends, are covered in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Contributing
 
